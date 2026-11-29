@@ -2,13 +2,14 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import TraceECG from '../components/TraceECG.astro';
+import BandeRdv from '../components/BandeRdv.astro';
 import cabinetPornic from '../assets/cabinet-pornic.jpg';
 import portrait from '../assets/dr-zmouli.jpg';
 // Photos d'illustration provisoires : voir src/assets/illustrations/CREDITS.md
 import photoExamens from '../assets/illustrations/examens.jpg';
 import photoPornic from '../assets/illustrations/pornic.jpg';
 import photoNantes from '../assets/illustrations/nantes.jpg';
-import { medecin, accueil, secretariat, rdv, cabinets, horaires, documentsAApporter, MAIIA_URL } from '../data/site';
+import { medecin, accueil, secretariat, cabinets, horaires, documentsAApporter, MAIIA_URL } from '../data/site';
 import { url } from '../lib/url';
 
 const mots = accueil.titre.split(' ');
@@ -100,16 +101,6 @@ const photosCabinets = {
       </div>
       <figcaption>Photo d’illustration</figcaption>
     </figure>
-    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
-      <filter id="duotone" color-interpolation-filters="sRGB">
-        <feColorMatrix type="saturate" values="0" />
-        <feComponentTransfer>
-          <feFuncR type="table" tableValues="0.047 1" />
-          <feFuncG type="table" tableValues="0.102 0.478" />
-          <feFuncB type="table" tableValues="0.2 0.541" />
-        </feComponentTransfer>
-      </filter>
-    </svg>
   </section>
 
   <!-- 5. Les deux cabinets -->
@@ -155,35 +146,16 @@ const photosCabinets = {
   </section>
 
   <!-- 7. Rendez-vous -->
-  <section class="final" id="rendez-vous" aria-labelledby="t-final">
-    <div class="wrap final-grille">
-      <h2 id="t-final" data-reveal>Prendre rendez-vous</h2>
-      <div data-reveal style="--d:1">
-        <p>{rdv.texte}</p>
-        <div class="final-actions">
-          <a class="btn btn-pouls" href={MAIIA_URL}>Réserver sur Maiia <span class="fleche" aria-hidden="true">→</span></a>
-          <a class="final-tel" href={secretariat.telLien}>Secrétariat : {secretariat.telAffiche}</a>
-        </div>
-      </div>
-    </div>
-  </section>
+  <BandeRdv />
 </Base>
 
 <style>
-  /* Cadre photo commun : coins et ombre discrets */
-  .cadre { border-radius: var(--radius-img); overflow: hidden; box-shadow: var(--shadow); }
-  .cadre :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  figure { margin: 0; }
-  figcaption { margin-top: var(--space-2); font-size: var(--step--1); color: var(--ink-2); }
-
   /* ---------- Hero ---------- */
   .hero { padding-block: clamp(2rem, 6vw, 5rem) var(--space-6); overflow: clip; }
   .hero-grille { display: grid; gap: var(--space-5); align-items: center; }
   .hero-grille > * { min-width: 0; }
   .hero-spe { color: var(--ink-2); font-size: var(--step-0); margin-bottom: var(--space-3); }
   h1 { margin-bottom: var(--space-2); }
-  .mot { display: inline-block; overflow: clip; overflow-clip-margin: 0.12em; padding-bottom: 0.06em; margin-right: 0.22em; vertical-align: top; }
-  .mot > span { display: inline-block; }
   .hero-trace { width: min(100%, 22rem); margin-bottom: var(--space-3); }
   .hero-intro { font-size: var(--step-1); line-height: 1.55; color: var(--ink-2); max-width: 34ch; }
   .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-4); }
@@ -203,16 +175,6 @@ const photosCabinets = {
 
   /* Entrée du hero : mots en cascade, image révélée par masque + léger zoom */
   @media (prefers-reduced-motion: no-preference) {
-    .mot > span {
-      transform: translateY(105%);
-      animation: monter 900ms var(--ease) forwards;
-      animation-delay: calc(150ms + var(--i) * 70ms);
-    }
-    .apparait {
-      opacity: 0;
-      animation: fondu 900ms var(--ease) forwards;
-      animation-delay: calc(var(--d) * 90ms + 200ms);
-    }
     .hero-photo-cadre {
       clip-path: inset(100% 0 0 0 round var(--radius-img));
       animation: reveler 1200ms var(--ease) 350ms forwards;
@@ -223,15 +185,11 @@ const photosCabinets = {
     /* Parallaxe légère, pilotée par le scroll (CSS seul, ignorée si non supportée) */
     @supports (animation-timeline: view()) {
       .hero-photo { animation: parallaxe linear both; animation-timeline: view(); animation-range: contain 0% cover 100%; }
-      .parallaxe :global(img) { scale: 1.14; animation: parallaxe-img linear both; animation-timeline: view(); }
     }
   }
-  @keyframes monter { to { transform: none; } }
-  @keyframes fondu { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
   @keyframes reveler { to { clip-path: inset(0 0 0 0 round var(--radius-img)); } }
   @keyframes dezoomer { to { transform: scale(1.04); } }
   @keyframes parallaxe { from { translate: 0 0; } to { translate: 0 -8%; } }
-  @keyframes parallaxe-img { from { translate: 0 -6%; } to { translate: 0 6%; } }
 
   /* ---------- Infos pratiques : 3 colonnes égales ---------- */
   .infos {
@@ -283,11 +241,6 @@ const photosCabinets = {
     border-bottom: 1px solid var(--line);
   }
   .examens-photo .cadre { aspect-ratio: 4 / 5; }
-
-  /* Duotone bleu nuit / corail (filtre SVG #duotone plus bas) : noir -> #0c1a33, blanc -> #ff7a8a.
-     S'applique aussi à toute photo de remplacement. */
-  .duotone { background: #0c1a33; }
-  .duotone :global(img) { filter: brightness(1.7) contrast(1.3) url(#duotone); }
   @media (min-width: 60rem) {
     .examens { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-6); }
     .examens-photo { position: sticky; top: calc(var(--header-h) + var(--space-3)); }
@@ -310,14 +263,6 @@ const photosCabinets = {
   .cabinet-photo { position: relative; aspect-ratio: 3 / 2; overflow: hidden; }
   .cabinet-photo :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1200ms var(--ease); }
   .cabinet:hover .cabinet-photo :global(img) { transform: scale(1.04); }
-  .badge-illustration {
-    position: absolute; left: var(--space-2); bottom: var(--space-2);
-    background: rgb(12 26 51 / 0.72);
-    color: #f6f3ef;
-    font-size: 0.875rem;
-    padding: 0.2rem 0.6rem;
-    border-radius: 999px;
-  }
   .cabinet-corps { padding: clamp(1.75rem, 3vw, 2.75rem); }
   .cabinet-ville { font-size: var(--step-3); letter-spacing: -0.03em; margin-bottom: var(--space-3); }
   .cabinet-adresse { font-size: var(--step-1); }
@@ -343,17 +288,4 @@ const photosCabinets = {
     .preparer-grille { grid-template-columns: 1fr 2fr; }
   }
 
-  /* ---------- Rendez-vous ---------- */
-  .final { background: light-dark(var(--nuit), #13213b); color: var(--on-nuit); padding-block: var(--space-6); overflow: clip; }
-  .final h2 { color: var(--on-nuit); font-size: var(--step-4); line-height: 0.95; }
-  .final p { color: var(--on-nuit-2); font-size: var(--step-1); }
-  .final-grille { display: grid; gap: var(--space-5); align-items: center; }
-  .final-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-4); }
-  .final .btn-pouls { background: #ff7a8a; color: var(--nuit); }
-  .final-tel { color: var(--on-nuit); font-weight: 700; text-underline-offset: 0.25em; }
-  .final p { max-width: 46ch; }
-  @media (min-width: 60rem) {
-    .final-grille { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-6); align-items: end; }
-    .final h2 { margin-bottom: 0; }
-  }
 </style>

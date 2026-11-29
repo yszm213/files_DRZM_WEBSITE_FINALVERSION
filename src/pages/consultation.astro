@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import EnTete from '../components/EnTete.astro';
+import BandeRdv from '../components/BandeRdv.astro';
+import { documentsAApporter, faq, medecin, glossaire } from '../data/site';
+import { url } from '../lib/url';
+
+// Examens réalisés : définition reprise du glossaire quand le terme y figure (aucun texte ajouté)
+const definitionDe: Record<string, string> = {
+  'Électrocardiogramme (ECG)': 'ECG',
+  'Échocardiographie': 'Échocardiographie',
+  'Holter rythmique et tensionnel': 'Holter',
+  "Suivi de l'hypertension artérielle": 'Hypertension',
+};
+const examens = medecin.actes.map((acte) => ({
+  acte,
+  def: glossaire.find((g) => g.terme === definitionDe[acte])?.def,
+}));
+---
+<Base
+  title="Préparer sa consultation"
+  description="Préparer votre consultation de cardiologie : documents à apporter, questions fréquentes (être à jeun, tenue pour l'épreuve d'effort, nouveaux patients) et examens réalisés au cabinet."
+>
+  <EnTete titre="Préparer votre consultation" intro="Tout ce qu’il faut savoir avant de venir au cabinet." />
+
+  <section class="wrap documents" aria-labelledby="t-documents">
+    <h2 id="t-documents" data-reveal>Documents à apporter le jour J</h2>
+    <ul>
+      {documentsAApporter.map((d, i) => <li data-reveal style={`--d:${i}`}>{d}</li>)}
+    </ul>
+  </section>
+
+  <section class="wrap questions" aria-labelledby="t-faq">
+    <h2 id="t-faq" data-reveal>Questions fréquentes</h2>
+    <div class="faq">
+      {faq.map((f, i) => (
+        <details data-reveal style={`--d:${i}`}>
+          <summary>{f.q}<span class="signe" aria-hidden="true"></span></summary>
+          <p>{f.r}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap examens" aria-labelledby="t-examens">
+    <h2 id="t-examens" data-reveal>Examens réalisés au cabinet</h2>
+    <dl>
+      {examens.map((e, i) => (
+        <div data-reveal style={`--d:${i}`}>
+          <dt>{e.acte}</dt>
+          {e.def && <dd>{e.def}</dd>}
+        </div>
+      ))}
+    </dl>
+    <p data-reveal><a class="lien" href={url('/glossaire/')}>Tous les termes dans le glossaire <span class="fleche" aria-hidden="true">→</span></a></p>
+  </section>
+
+  <BandeRdv />
+</Base>
+
+<style>
+  section { padding-bottom: var(--space-6); }
+  h2 { font-size: var(--step-3); }
+
+  .documents ul { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: grid; gap: var(--space-3); }
+  .documents li { position: relative; padding-left: 2.5rem; font-size: var(--step-1); line-height: 1.45; max-width: 46ch; }
+  .documents li::before {
+    content: '';
+    position: absolute; left: 0.1rem; top: 0.35em;
+    width: 1.1rem; height: 0.6rem;
+    border-left: 2.5px solid var(--pouls);
+    border-bottom: 2.5px solid var(--pouls);
+    transform: rotate(-45deg);
+  }
+
+  .faq { border-top: 1px solid var(--line); margin-top: var(--space-4); }
+  details { border-bottom: 1px solid var(--line); }
+  summary {
+    display: flex; justify-content: space-between; align-items: center; gap: var(--space-3);
+    padding-block: var(--space-3);
+    font-family: var(--display);
+    font-size: var(--step-2);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--pouls-texte); }
+  .signe { position: relative; flex: none; width: 1.25rem; height: 1.25rem; }
+  .signe::before, .signe::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: currentColor; transition: transform 500ms var(--ease); }
+  .signe::after { transform: rotate(90deg); }
+  details[open] .signe::after { transform: rotate(0); }
+  details p { font-size: var(--step-1); color: var(--ink-2); padding-bottom: var(--space-3); max-width: 60ch; }
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] p { animation: fondu 600ms var(--ease); }
+  }
+
+  dl { margin: var(--space-4) 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+  dl > div { padding-block: var(--space-3); border-bottom: 1px solid var(--line); display: grid; gap: var(--space-1); }
+  dt { font-family: var(--display); font-size: var(--step-2); letter-spacing: -0.015em; line-height: 1.2; }
+  dd { margin: 0; color: var(--ink-2); max-width: 60ch; }
+  @media (min-width: 60rem) {
+    dl > div { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-5); align-items: baseline; }
+  }
+</style>

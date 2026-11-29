@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import EnTete from '../components/EnTete.astro';
+import { glossaire } from '../data/site';
+
+// Lettre sans accent : « Échocardiographie » est rangé sous E
+const sansAccent = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+const termes = [...glossaire].sort((a, b) => a.terme.localeCompare(b.terme, 'fr'));
+const groupes = new Map<string, typeof termes>();
+for (const t of termes) {
+  const l = sansAccent(t.terme)[0].toUpperCase();
+  groupes.set(l, [...(groupes.get(l) ?? []), t]);
+}
+---
+<Base
+  title="Glossaire de cardiologie"
+  description="Dictionnaire de cardiologie : définitions simples des termes médicaux (AVC, arythmie, ECG, Holter, hypertension, infarctus…) par le cabinet du Dr. Zmouli."
+>
+  <EnTete titre="Dictionnaire de cardiologie" intro="Les termes médicaux expliqués simplement." />
+
+  <div class="wrap outils">
+    <label class="recherche" for="recherche">
+      <span>Rechercher un terme</span>
+      <input id="recherche" type="search" placeholder="Ex : AVC, tension, valve…" autocomplete="off" />
+    </label>
+    <nav class="lettres" aria-label="Index alphabétique">
+      {[...groupes.keys()].map((l) => <a href={`#lettre-${l}`}>{l}</a>)}
+    </nav>
+    <p class="compteur" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="wrap liste">
+    {[...groupes].map(([l, ts]) => (
+      <section class="groupe" id={`lettre-${l}`} aria-labelledby={`h-${l}`}>
+        <h2 id={`h-${l}`}>{l}</h2>
+        <dl>
+          {ts.map((t) => (
+            <div class="terme" data-texte={sansAccent(`${t.terme} ${t.def}`).toLowerCase()}>
+              <dt>{t.terme}</dt>
+              <dd>{t.def}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+    <p class="aucun" hidden>Aucun terme trouvé. Essayez un autre mot ou effacez la recherche.</p>
+  </div>
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const champ = document.querySelector<HTMLInputElement>('#recherche');
+    if (!champ) return;
+    const termes = [...document.querySelectorAll<HTMLElement>('.terme')];
+    const groupes = [...document.querySelectorAll<HTMLElement>('.groupe')];
+    const compteur = document.querySelector<HTMLElement>('.compteur')!;
+    const aucun = document.querySelector<HTMLElement>('.aucun')!;
+    champ.oninput = () => {
+      const q = champ.value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+      let n = 0;
+      termes.forEach((t) => {
+        const ok = t.dataset.texte!.includes(q);
+        t.hidden = !ok;
+        if (ok) n++;
+      });
+      groupes.forEach((g) => (g.hidden = !g.querySelector('.terme:not([hidden])')));
+      aucun.hidden = n > 0;
+      compteur.textContent = q ? `${n} terme${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''}` : '';
+    };
+  });
+</script>
+
+<style>
+  .outils {
+    background: var(--paper);
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--line);
+    display: grid; gap: var(--space-2);
+  }
+  .recherche { display: grid; gap: 0.35rem; font-weight: 700; }
+  input {
+    font: inherit; font-weight: 400;
+    min-height: 52px;
+    padding: 0.6rem 1.1rem;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    max-width: 34rem;
+  }
+  input:focus-visible { border-color: var(--pouls); outline-offset: 2px; }
+  .lettres { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .lettres a {
+    display: inline-grid; place-items: center;
+    min-width: 44px; min-height: 44px;
+    border-radius: 999px;
+    text-decoration: none; font-weight: 700; color: var(--ink);
+    transition: background-color 300ms, color 300ms;
+  }
+  .lettres a:hover { background: var(--ink); color: var(--paper); }
+  .compteur { margin: 0; color: var(--ink-2); min-height: 1.6em; }
+
+  .liste { padding-block: var(--space-4) var(--space-6); }
+  .groupe { display: grid; gap: var(--space-2); padding-block: var(--space-3); border-bottom: 1px solid var(--line); scroll-margin-top: var(--header-h); }
+  @media (min-width: 60rem) { .groupe { scroll-margin-top: calc(var(--header-h) + 9rem); } }
+  .groupe h2 { font-size: var(--step-3); color: var(--pouls); margin: 0; }
+  dl { margin: 0; display: grid; gap: var(--space-3); }
+  dt { font-family: var(--display); font-size: var(--step-1); font-weight: 600; }
+  dd { margin: 0.2rem 0 0; color: var(--ink-2); max-width: 60ch; }
+  .aucun { font-size: var(--step-1); padding-block: var(--space-4); }
+
+  @media (min-width: 60rem) {
+    .outils { position: sticky; top: var(--header-h); z-index: 5; }
+    .outils { grid-template-columns: minmax(0, 34rem) 1fr; align-items: end; column-gap: var(--space-4); }
+    .compteur { grid-column: 1 / -1; }
+    .groupe { grid-template-columns: 6rem 1fr; }
+    dl { grid-template-columns: 1fr 1fr; column-gap: var(--space-5); }
+  }
+</style>

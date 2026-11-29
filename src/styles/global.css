@@ -89,6 +89,8 @@ h2 { font-size: var(--step-3); }
 h3 { font-size: var(--step-1); letter-spacing: -0.01em; line-height: 1.2; }
 
 p { margin: 0 0 var(--space-2); max-width: var(--measure); text-wrap: pretty; }
+li, dd, figcaption { text-wrap: pretty; }
+::placeholder { color: var(--ink-2); opacity: 1; }
 
 img, svg { max-width: 100%; height: auto; display: block; }
 
@@ -172,6 +174,47 @@ a:hover .fleche, button:hover .fleche { transform: translateX(5px); }
   }
   .js [data-reveal].vu { opacity: 1; transform: none; }
 }
+
+/* Photos : cadre commun, légendes, mention d'illustration, duotone */
+figure { margin: 0; }
+figcaption { margin-top: var(--space-2); font-size: var(--step--1); color: var(--ink-2); }
+.cadre { border-radius: var(--radius-img); overflow: hidden; box-shadow: var(--shadow); }
+.cadre img { width: 100%; height: 100%; object-fit: cover; }
+.badge-illustration {
+  position: absolute; left: var(--space-2); bottom: var(--space-2);
+  background: rgb(12 26 51 / 0.72);
+  color: #f6f3ef;
+  font-size: 0.875rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+/* Duotone bleu nuit / corail (filtre SVG #duotone dans Base.astro) : noir -> #0c1a33, blanc -> #ff7a8a.
+   S'applique aussi à toute photo de remplacement. */
+.duotone { background: #0c1a33; }
+.duotone img { filter: brightness(1.7) contrast(1.3) url(#duotone); }
+
+/* Titres révélés mot par mot (accueil et en-têtes de page) */
+.mot { display: inline-block; overflow: clip; overflow-clip-margin: 0.12em; padding-bottom: 0.06em; margin-right: 0.22em; vertical-align: top; }
+.mot > span { display: inline-block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mot > span {
+    transform: translateY(105%);
+    animation: monter 900ms var(--ease) forwards;
+    animation-delay: calc(150ms + var(--i) * 70ms);
+  }
+  .apparait {
+    opacity: 0;
+    animation: fondu 900ms var(--ease) forwards;
+    animation-delay: calc(var(--d) * 90ms + 200ms);
+  }
+  @supports (animation-timeline: view()) {
+    .parallaxe img { scale: 1.14; animation: parallaxe-img linear both; animation-timeline: view(); }
+  }
+}
+@keyframes monter { to { transform: none; } }
+@keyframes fondu { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes parallaxe-img { from { translate: 0 -6%; } to { translate: 0 6%; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

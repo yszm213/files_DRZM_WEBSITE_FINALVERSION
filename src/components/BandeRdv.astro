@@ -1,0 +1,31 @@
+---
+// Bande finale « Prendre rendez-vous », commune à toutes les pages
+import { rdv, secretariat, MAIIA_URL } from '../data/site';
+---
+  <section class="final" id="rendez-vous" aria-labelledby="t-final">
+    <div class="wrap final-grille">
+      <h2 id="t-final" data-reveal>Prendre rendez-vous</h2>
+      <div data-reveal style="--d:1">
+        <p>{rdv.texte}</p>
+        <div class="final-actions">
+          <a class="btn btn-pouls" href={MAIIA_URL}>Réserver sur Maiia <span class="fleche" aria-hidden="true">→</span></a>
+          <a class="final-tel" href={secretariat.telLien}>Secrétariat : {secretariat.telAffiche}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<style>
+  .final { background: light-dark(var(--nuit), #13213b); color: var(--on-nuit); padding-block: var(--space-6); overflow: clip; }
+  .final h2 { color: var(--on-nuit); font-size: var(--step-4); line-height: 0.95; }
+  .final p { color: var(--on-nuit-2); font-size: var(--step-1); }
+  .final-grille { display: grid; gap: var(--space-5); align-items: center; }
+  .final-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-4); }
+  .final .btn-pouls { background: #ff7a8a; color: var(--nuit); }
+  .final-tel { color: var(--on-nuit); font-weight: 700; text-underline-offset: 0.25em; }
+  .final p { max-width: 46ch; }
+  @media (min-width: 60rem) {
+    .final-grille { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-6); align-items: end; }
+    .final h2 { margin-bottom: 0; }
+  }
+</style>

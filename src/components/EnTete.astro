@@ -1,0 +1,26 @@
+---
+// En-tête des pages intérieures : titre révélé mot par mot, fin tracé ECG, intro.
+import TraceECG from './TraceECG.astro';
+
+interface Props {
+  titre: string;
+  intro?: string;
+}
+const { titre, intro } = Astro.props;
+const mots = titre.split(' ');
+---
+<header class="wrap entete">
+  <h1>
+    {mots.map((m, i) => <span class="mot"><span style={`--i:${i}`}>{m}</span></span>)}
+  </h1>
+  <div class="entete-trace"><TraceECG battements={2} delai={500} /></div>
+  {intro && <p class="entete-intro apparait" style="--d:4">{intro}</p>}
+  <slot />
+</header>
+
+<style>
+  .entete { padding-block: clamp(2rem, 5vw, 4rem) var(--space-5); }
+  h1 { font-size: var(--step-3); line-height: 1; margin-bottom: var(--space-2); max-width: 20ch; }
+  .entete-trace { width: min(100%, 14rem); margin-bottom: var(--space-3); }
+  .entete-intro { font-size: var(--step-1); line-height: 1.55; color: var(--ink-2); max-width: 46ch; }
+</style>

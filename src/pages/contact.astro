@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import EnTete from '../components/EnTete.astro';
+import { cabinets, secretariat, urgence, medecin, MAIIA_URL } from '../data/site';
+import { url } from '../lib/url';
+
+// vCard reprise de l'ancien site (cabinet principal de Pornic)
+const pornic = cabinets.find((c) => c.principal)!;
+const vcard = [
+  'BEGIN:VCARD',
+  'VERSION:3.0',
+  `FN:Dr ${medecin.nom.replace('Dr. ', '')}`,
+  'ORG:Cabinet de Cardiologie Zmouli',
+  `TEL;TYPE=WORK,VOICE:${secretariat.telLien.replace('tel:', '')}`,
+  `ADR;TYPE=WORK,PREF:;;${pornic.rue};${pornic.ville};;${pornic.codePostal};France`,
+  `URL:${MAIIA_URL}`,
+  'END:VCARD',
+].join('\r\n');
+---
+<Base
+  title="Contact"
+  description="Contacter le cabinet de cardiologie du Dr. Zmouli : secrétariat au 02 40 82 27 57, rendez-vous en ligne sur Maiia, adresses à Pornic et Nantes."
+>
+  <EnTete titre="Contact" intro="Le secrétariat et la prise de rendez-vous en ligne." />
+
+  <section class="wrap contact" aria-label="Moyens de contact">
+    <div class="bloc principal" data-reveal>
+      <h2>Secrétariat médical</h2>
+      <p>{secretariat.texte}</p>
+      <p class="tel"><a href={secretariat.telLien}>{secretariat.telAffiche}</a></p>
+    </div>
+
+    <div class="bloc" data-reveal style="--d:1">
+      <h2>Rendez-vous en ligne</h2>
+      <p>Disponible 24h/24 et 7j/7 sur la plateforme sécurisée Maiia.</p>
+      <p><a class="btn btn-pouls" href={MAIIA_URL}>Prendre rendez-vous <span class="fleche" aria-hidden="true">→</span></a></p>
+    </div>
+
+    <div class="bloc" data-reveal style="--d:2">
+      <h2>Adresses</h2>
+      {cabinets.map((c) => (
+        <p>
+          <strong>{c.nom}</strong><br />
+          {c.rue}, {c.codePostal} {c.ville}
+          {c.creneaux && <><br /><span class="creneaux">{c.creneaux}</span></>}
+          <br /><a class="lien" href={url(`/cabinets/#${c.id}`)}>Plan et horaires</a>
+        </p>
+      ))}
+    </div>
+
+    <div class="bloc" data-reveal style="--d:3">
+      <h2>Enregistrer le contact</h2>
+      <p>Enregistrez les coordonnées du cabinet directement dans votre répertoire mobile.</p>
+      <p><a class="btn btn-ligne" href={`data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`} download="Dr_Safi_Med_ZMOULI.vcf">Enregistrer le contact</a></p>
+      <p class="note">Compatible iPhone et Android (format .vcf standard).</p>
+    </div>
+
+    <div class="bloc urgence" data-reveal style="--d:4">
+      <h2>Urgence</h2>
+      <p>En cas de douleur thoracique, <a href={urgence.tel}>appelez le 15</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact { display: grid; gap: var(--space-3); padding-bottom: var(--space-6); }
+  .bloc {
+    background: var(--surface);
+    border-radius: var(--radius-img);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .bloc h2 { font-size: var(--step-2); }
+  .bloc p { color: var(--ink-2); }
+  .bloc strong { color: var(--ink); }
+  .tel a { font-family: var(--display); font-size: var(--step-4); line-height: 1; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .tel a:hover { color: var(--pouls-texte); }
+  .creneaux { color: var(--pouls-texte); font-weight: 700; }
+  .note { font-size: var(--step--1); }
+  .urgence { background: light-dark(var(--nuit), #13213b); box-shadow: none; }
+  .urgence h2, .urgence p, .urgence a { color: var(--on-nuit); }
+  .urgence a { font-weight: 700; }
+
+  @media (min-width: 60rem) {
+    .contact { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .principal { grid-column: span 6; }
+    .bloc:nth-child(2), .bloc:nth-child(3) { grid-column: span 3; }
+    .bloc:nth-child(4), .urgence { grid-column: span 3; }
+  }
+</style>

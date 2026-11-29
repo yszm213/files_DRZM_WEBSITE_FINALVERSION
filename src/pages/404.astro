@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import EnTete from '../components/EnTete.astro';
+import { MAIIA_URL } from '../data/site';
+import { url } from '../lib/url';
+---
+<Base title="Page introuvable" description="Cette page n'existe pas ou a été déplacée.">
+  <EnTete titre="Page introuvable" intro="Cette page n’existe pas ou a été déplacée.">
+    <div class="actions">
+      <a class="btn btn-pouls" href={url('/')}>Retour à l’accueil</a>
+      <a class="lien" href={MAIIA_URL}>Prendre rendez-vous sur Maiia</a>
+    </div>
+  </EnTete>
+</Base>
+
+<style>
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-4); padding-bottom: var(--space-6); }
+</style>

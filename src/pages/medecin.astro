@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import EnTete from '../components/EnTete.astro';
+import BandeRdv from '../components/BandeRdv.astro';
+import portrait from '../assets/dr-zmouli.jpg';
+import { medecin, MAIIA_URL } from '../data/site';
+---
+<Base
+  title="Le médecin"
+  description={`${medecin.nom}, ${medecin.specialite} à Pornic et Nantes : présentation, expertises et actes médicaux réalisés au cabinet.`}
+>
+  <EnTete titre={medecin.nom} intro={`${medecin.specialite}, à Pornic et à Nantes.`} />
+
+  <section class="wrap presentation" aria-labelledby="t-presentation">
+    <figure class="portrait" data-reveal>
+      <div class="cadre">
+        <Image src={portrait} alt={`Portrait du ${medecin.nom}`} widths={[170]} sizes="(min-width: 60rem) 26rem, 100vw" loading="eager" />
+      </div>
+      <figcaption>N° RPPS : {medecin.rpps}</figcaption>
+    </figure>
+    <div class="texte">
+      <h2 id="t-presentation" data-reveal>Présentation</h2>
+      {medecin.presentation.map((p, i) => <p data-reveal style={`--d:${i + 1}`}>{p}</p>)}
+      <p data-reveal style="--d:3"><a class="btn btn-pouls" href={MAIIA_URL}>Prendre rendez-vous <span class="fleche" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="wrap actes" aria-labelledby="t-actes">
+    <h2 id="t-actes" data-reveal>Expertises &amp; actes médicaux</h2>
+    <ul>
+      {medecin.actes.map((a, i) => <li data-reveal style={`--d:${i}`}>{a}</li>)}
+    </ul>
+  </section>
+
+  <BandeRdv />
+</Base>
+
+<style>
+  .presentation { display: grid; gap: var(--space-5); align-items: start; padding-bottom: var(--space-6); }
+  .portrait { max-width: 28rem; }
+  .portrait .cadre { aspect-ratio: 1; }
+  .texte p { font-size: var(--step-1); line-height: 1.6; }
+  .texte p:first-of-type { font-family: var(--display); font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.015em; color: var(--ink); }
+  .texte .btn { margin-top: var(--space-2); }
+
+  .actes { padding-bottom: var(--space-6); }
+  .actes ul { list-style: none; padding: 0; margin: var(--space-4) 0 0; border-top: 1px solid var(--line); display: grid; }
+  .actes li {
+    font-family: var(--display);
+    font-size: var(--step-2);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  @media (min-width: 60rem) {
+    .presentation { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-6); }
+    .portrait { position: sticky; top: calc(var(--header-h) + var(--space-3)); }
+    .actes ul { grid-template-columns: 1fr 1fr; column-gap: var(--space-5); }
+  }
+</style>

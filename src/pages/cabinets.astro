@@ -1,0 +1,153 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import EnTete from '../components/EnTete.astro';
+// Photos d'illustration provisoires : voir src/assets/illustrations/CREDITS.md
+import photoPornic from '../assets/illustrations/pornic.jpg';
+import photoNantes from '../assets/illustrations/nantes.jpg';
+import { cabinets, horaires, secretariat, rdv, MAIIA_URL } from '../data/site';
+
+const photos = {
+  pornic: { src: photoPornic, alt: 'Pêcherie sur ponton, sur la côte de Pornic (photo d’illustration)' },
+  nantes: { src: photoNantes, alt: 'La place Royale à Nantes (photo d’illustration)' },
+};
+const adresse = (c: (typeof cabinets)[number]) => `${c.rue}, ${c.codePostal} ${c.ville}`;
+---
+<Base
+  title="Cabinets et horaires"
+  description="Horaires d'ouverture, adresses et plans d'accès des cabinets de cardiologie du Dr. Zmouli à Pornic (23 Boulevard de Linz) et Nantes (4 Rue Eric Tabarly). Rendez-vous en ligne sur Maiia."
+>
+  <EnTete titre="Prendre rendez-vous & accès" intro="Retrouvez toutes les informations pour organiser votre consultation." />
+
+  <!-- Rendez-vous + horaires -->
+  <section class="wrap rdv-horaires" aria-label="Rendez-vous et horaires">
+    <div class="rdv" data-reveal>
+      <h2>Prendre rendez-vous</h2>
+      <p>{rdv.texte}</p>
+      <p><a class="btn btn-pouls" href={MAIIA_URL}>Accéder à mon espace Maiia <span class="fleche" aria-hidden="true">→</span></a></p>
+      <h3>Secrétariat médical</h3>
+      <p>{secretariat.texte}</p>
+      <p class="tel"><a href={secretariat.telLien}>{secretariat.telAffiche}</a></p>
+    </div>
+
+    <div class="horaires" data-reveal style="--d:1">
+      <h2 id="t-horaires">Horaires d’ouverture</h2>
+      <p>Le secrétariat et les cabinets vous accueillent aux horaires suivants :</p>
+      <table aria-labelledby="t-horaires">
+        <thead class="visually-hidden"><tr><th scope="col">Jour</th><th scope="col">Horaires</th><th scope="col">Lieu</th></tr></thead>
+        <tbody>
+          {horaires.map((h) => (
+            <tr data-jour={h.jour}>
+              <th scope="row">{h.nom} <span class="auj" hidden>(aujourd’hui)</span></th>
+              <td>{h.heures}</td>
+              <td class="lieu">{h.lieu ?? ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Les deux cabinets -->
+  {cabinets.map((c, i) => (
+    <section class="wrap cabinet" id={c.id} aria-labelledby={`t-${c.id}`}>
+      <div class="cabinet-infos" data-reveal>
+        <h2 id={`t-${c.id}`}>{c.nom}{c.principal && <span class="principal"> (principal)</span>}</h2>
+        <p class="adresse">{c.rue}<br />{c.codePostal} {c.ville}</p>
+        {c.note && <p>{c.note}</p>}
+        {c.creneaux && <p class="creneaux">{c.creneaux}</p>}
+        <p>
+          <a class="lien" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(adresse(c))}`}>
+            Itinéraire<span class="visually-hidden"> vers le {c.nom.charAt(0).toLowerCase() + c.nom.slice(1)}</span> (Google Maps) <span class="fleche" aria-hidden="true">→</span>
+          </a>
+        </p>
+      </div>
+      <div class="carte cadre" data-reveal style={`--d:${i + 1}`}>
+        <div class="carte-fond" data-carte={adresse(c)} data-titre={`Carte : ${c.nom}`}>
+          <Image src={photos[c.id].src} alt={photos[c.id].alt} widths={[480, 800, 1100]} sizes="(min-width: 60rem) 45vw, 100vw" />
+          <span class="badge-illustration" aria-hidden="true">Photo d’illustration</span>
+          <div class="carte-action">
+            <button class="btn btn-encre" type="button">Afficher la carte</button>
+            <p>La carte est fournie par Google Maps, qui peut déposer des cookies.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  ))}
+
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    // Jour actuel dans le tableau des horaires (0 = dimanche, comme Date.getDay())
+    const ligne = document.querySelector<HTMLElement>(`tr[data-jour="${new Date().getDay()}"]`);
+    if (ligne) {
+      ligne.classList.add('aujourdhui');
+      ligne.querySelector<HTMLElement>('.auj')?.removeAttribute('hidden');
+    }
+    // Carte chargée uniquement à la demande
+    document.querySelectorAll<HTMLElement>('[data-carte]').forEach((fond) => {
+      fond.querySelector('button')?.addEventListener('click', () => {
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(fond.dataset.carte!)}&z=15&output=embed`;
+        iframe.title = fond.dataset.titre!;
+        iframe.loading = 'lazy';
+        iframe.referrerPolicy = 'no-referrer-when-downgrade';
+        fond.replaceWith(iframe);
+      });
+    });
+  });
+</script>
+
+<style>
+  .rdv-horaires { display: grid; gap: var(--space-5); padding-bottom: var(--space-6); align-items: start; }
+  .rdv h2, .horaires h2 { font-size: var(--step-2); }
+  .rdv h3 { font-family: var(--font); font-size: var(--step-0); font-weight: 700; letter-spacing: 0; margin: var(--space-4) 0 var(--space-1); }
+  .rdv p, .horaires > p { color: var(--ink-2); }
+  .tel a { font-family: var(--display); font-size: var(--step-3); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+  .tel a:hover { color: var(--pouls-texte); }
+
+  .horaires {
+    background: var(--surface);
+    border-radius: var(--radius-img);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: var(--step-0); }
+  th, td { text-align: left; padding: 0.85rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child th, tr:last-child td { border-bottom: 0; }
+  th { font-weight: 700; padding-left: 0; }
+  td:nth-child(2) { white-space: nowrap; }
+  .lieu { color: var(--ink-2); }
+  tr[data-jour='4'] .lieu { color: var(--pouls-texte); font-weight: 700; }
+  tr[data-jour='0'] td:nth-child(2) { color: var(--pouls-texte); font-weight: 700; }
+  .aujourdhui { background: var(--sand); }
+  .aujourdhui th { padding-left: 0.75rem; }
+  .auj { font-weight: 400; color: var(--pouls-texte); font-size: var(--step--1); }
+
+  .cabinet { display: grid; gap: var(--space-4); align-items: center; padding-block: var(--space-5); border-top: 1px solid var(--line); }
+  .cabinet:last-of-type { padding-bottom: var(--space-6); }
+  .cabinet h2 { font-size: var(--step-3); }
+  .principal { font-family: var(--font); font-size: var(--step-0); color: var(--ink-2); letter-spacing: 0; }
+  .adresse { font-size: var(--step-1); }
+  .creneaux { font-weight: 700; color: var(--pouls-texte); }
+
+  .carte { position: relative; aspect-ratio: 4 / 3; background: var(--sand); }
+  .carte-fond { position: absolute; inset: 0; }
+  .carte-fond :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .carte-fond .badge-illustration { top: var(--space-2); bottom: auto; }
+  .carte-action {
+    position: absolute; inset: auto 0 0 0;
+    padding: var(--space-3);
+    background: linear-gradient(transparent, rgb(12 26 51 / 0.85));
+    color: #f6f3ef;
+  }
+  .carte-action p { margin: var(--space-1) 0 0; font-size: var(--step--1); }
+  .carte-action .btn-encre { background: #f6f3ef; color: #0c1a33; }
+  .carte :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  @media (min-width: 60rem) {
+    .rdv-horaires { grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+    .cabinet { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-6); }
+  }
+</style>

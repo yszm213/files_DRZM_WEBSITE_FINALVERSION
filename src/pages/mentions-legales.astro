@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import EnTete from '../components/EnTete.astro';
+import { medecin, secretariat, A_COMPLETER } from '../data/site';
+import { url } from '../lib/url';
+---
+<Base
+  title="Mentions légales"
+  description="Mentions légales et politique de confidentialité du site du cabinet de cardiologie du Dr. Safi Med Zmouli."
+>
+  <EnTete titre="Mentions légales" />
+
+  <div class="wrap texte">
+    <p class="alerte" role="note">Les champs marqués <mark>{A_COMPLETER}</mark> doivent être renseignés avant la mise en ligne.</p>
+
+    <h2>Éditeur du site</h2>
+    <dl>
+      <dt>Nom</dt><dd>{medecin.nomComplet}, {medecin.specialite}</dd>
+      <dt>N° RPPS</dt><dd>{medecin.rpps}</dd>
+      <dt>Forme d’exercice</dt><dd><mark>{A_COMPLETER}</mark></dd>
+      <dt>Adresse</dt><dd><mark>{A_COMPLETER}</mark></dd>
+      <dt>SIRET</dt><dd><mark>{A_COMPLETER}</mark></dd>
+      <dt>Ordre des médecins</dt><dd>Inscription au conseil départemental : <mark>{A_COMPLETER}</mark></dd>
+      <dt>Téléphone</dt><dd><a href={secretariat.telLien}>{secretariat.telAffiche}</a></dd>
+      <dt>E-mail</dt><dd><mark>{A_COMPLETER}</mark></dd>
+    </dl>
+
+    <h2>Directeur de la publication</h2>
+    <p><mark>{A_COMPLETER}</mark></p>
+
+    <h2>Hébergement</h2>
+    <p>GitHub, Inc. (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. <a href="https://github.com">github.com</a></p>
+
+    <h2>Données personnelles</h2>
+    <p>Ce site ne comporte aucun formulaire et ne collecte aucune donnée personnelle.</p>
+    <ul>
+      <li>Le choix du mode clair ou sombre est enregistré dans votre navigateur (stockage local) et n’est jamais transmis.</li>
+      <li>La prise de rendez-vous se fait sur la plateforme Maiia, soumise à sa propre politique de confidentialité.</li>
+      <li>Les cartes Google Maps ne sont chargées que si vous cliquez sur « Afficher la carte ». Google peut alors déposer des cookies.</li>
+      <li>L’hébergeur peut conserver des journaux techniques (dont l’adresse IP) à des fins de sécurité.</li>
+    </ul>
+    <p>Pour exercer vos droits (accès, rectification, suppression) : <mark>{A_COMPLETER}</mark></p>
+
+    <h2>Informations médicales</h2>
+    <p>Les informations et outils de ce site (glossaire, calculateur d’IMC) sont donnés à titre indicatif et ne remplacent pas une consultation. En cas de douleur thoracique, appelez le 15.</p>
+
+    <h2>Crédits</h2>
+    <ul>
+      <li>Photos d’illustration : Joshua Chehov, damien dufour et Pascal Bernardon sur <a href="https://unsplash.com">Unsplash</a> (Unsplash License).</li>
+      <li>Polices : Atkinson Hyperlegible Next, Newsreader et Public Sans (SIL Open Font License).</li>
+    </ul>
+
+    <p><a class="lien" href={url('/')}>Retour à l’accueil</a></p>
+  </div>
+</Base>
+
+<style>
+  .texte { padding-bottom: var(--space-6); }
+  .texte > * { max-width: 54ch; }
+  h2 { font-size: var(--step-2); margin-top: var(--space-5); }
+  p, li, dd { color: var(--ink-2); }
+  a { color: var(--ink); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.6rem var(--space-3); margin: 0; }
+  dt { font-weight: 700; }
+  dd { margin: 0; }
+  ul { padding-left: 1.2rem; display: grid; gap: 0.5rem; }
+  mark {
+    background: #fff3b0;
+    color: #3d2e00;
+    font-weight: 700;
+    padding: 0.05rem 0.45rem;
+    border-radius: 4px;
+    outline: 2px dashed #b38600;
+  }
+  .alerte { padding: var(--space-2) var(--space-3); border-radius: 12px; background: var(--sand); color: var(--ink); }
+  @media (max-width: 40rem) {
+    dl { grid-template-columns: 1fr; gap: 0.15rem; }
+    dd { margin-bottom: var(--space-1); }
+  }
+</style>
