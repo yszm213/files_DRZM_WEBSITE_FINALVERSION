@@ -1,0 +1,22 @@
+---
+// Phase 0 : page témoin (données + <Image> + base). Remplacée en phase 1-2.
+import { Image } from 'astro:assets';
+import cabinetPornic from '../assets/cabinet-pornic.jpg';
+import { medecin, accueil, cabinets, horaires, MAIIA_URL } from '../data/site';
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{medecin.nom} — {medecin.specialite}</title>
+  </head>
+  <body>
+    <h1>{accueil.titre}</h1>
+    <p>{accueil.intro}</p>
+    <a href={MAIIA_URL}>Prendre rendez-vous sur Maiia</a>
+    <Image src={cabinetPornic} alt="Entrée du cabinet, 23 Boulevard de Linz à Pornic" widths={[480, 960]} sizes="(min-width: 60rem) 30rem, 100vw" />
+    <ul>{cabinets.map((c) => <li>{c.nom} : {c.rue}, {c.codePostal} {c.ville}</li>)}</ul>
+    <ul>{horaires.map((h) => <li>{h.nom} : {h.heures}{h.lieu && ` (${h.lieu})`}</li>)}</ul>
+  </body>
+</html>
