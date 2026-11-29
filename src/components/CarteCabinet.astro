@@ -1,0 +1,62 @@
+---
+// Carte d'un cabinet : photo d'illustration, adresse, horaires, lien vers le plan (accueil, contact)
+import { Image } from 'astro:assets';
+import facadePornic from '../assets/cabinet-pornic.jpg';
+import photoNantes from '../assets/illustrations/nantes.jpg';
+import { horaires, noteJeudi, jeudiAConfirmer, A_CONFIRMER, type Cabinet } from '../data/site';
+import { url } from '../lib/url';
+
+interface Props { cabinet: Cabinet; style?: string }
+const { cabinet: c, style } = Astro.props;
+const semaine = horaires.find((h) => h.jour === 1)!;
+const samedi = horaires.find((h) => h.jour === 6)!;
+const photos = {
+  pornic: { src: facadePornic, alt: 'Entrée du cabinet, 23 Boulevard de Linz à Pornic', illustration: false, position: '50% 0%' },
+  nantes: { src: photoNantes, alt: 'La place Royale à Nantes (photo d’illustration)', illustration: true, position: '50% 50%' },
+};
+---
+<article class="cabinet" data-reveal style={style}>
+  <div class="cabinet-photo">
+    <Image src={photos[c.id].src} alt={photos[c.id].alt} widths={photos[c.id].illustration ? [480, 800, 1100] : [400, 800, 1200]} sizes="(min-width: 60rem) 36rem, 100vw" style={`object-position:${photos[c.id].position}`} />
+    {photos[c.id].illustration && <span class="badge-illustration" aria-hidden="true">Photo d’illustration</span>}
+  </div>
+  <div class="cabinet-corps">
+    <h3 class="cabinet-ville">{c.ville}</h3>
+    <p class="cabinet-adresse">{c.rue}<br />{c.codePostal} {c.ville}</p>
+    {c.id === 'pornic' ? (
+      <>
+        <p>Lundi – Vendredi : {semaine.heures}<br />Samedi : {samedi.heures}<br />Dimanche : fermé</p>
+        <p class="cabinet-note">{jeudiAConfirmer && <mark class="a-verifier">{A_CONFIRMER}</mark>} {noteJeudi}</p>
+      </>
+    ) : (
+      <p>{c.creneaux}</p>
+    )}
+    {c.note && <p class="cabinet-note">{c.note}</p>}
+    <a class="cabinet-lien" href={url(`/cabinets/#${c.id}`)}>
+      Plan et accès<span class="visually-hidden"> au {c.nom.charAt(0).toLowerCase() + c.nom.slice(1)}</span> <span class="fleche" aria-hidden="true">→</span>
+    </a>
+  </div>
+</article>
+<style>
+  .cabinet {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-radius: var(--radius-img);
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--line);
+    transition: transform 600ms var(--ease), box-shadow 600ms var(--ease);
+  }
+  .cabinet:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px var(--line), var(--shadow-lift); }
+  .cabinet-photo { position: relative; aspect-ratio: 3 / 2; overflow: hidden; }
+  .cabinet-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 1200ms var(--ease); }
+  .cabinet:hover .cabinet-photo img { transform: scale(1.04); }
+  .cabinet-corps { padding: clamp(1.75rem, 3vw, 2.75rem); }
+  .cabinet-ville { font-size: var(--step-3); letter-spacing: -0.03em; margin-bottom: var(--space-3); }
+  .cabinet-adresse { font-size: var(--step-1); }
+  .cabinet-note { color: var(--ink-2); }
+  .cabinet-lien { font-weight: 700; color: var(--pouls-texte); text-decoration: none; }
+  .cabinet-lien::after { content: ''; position: absolute; inset: 0; border-radius: inherit; } /* carte entière cliquable */
+
+</style>

@@ -2,18 +2,25 @@
 import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 import '@fontsource-variable/newsreader/opsz.css';
 import '../styles/global.css';
+import policeTitres from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
+import policeTexte from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { urgence, medecin } from '../data/site';
 import { url } from '../lib/url';
+import { schemaSite } from '../lib/schema';
 
 interface Props {
   title: string;
   description: string;
+  noindex?: boolean;
 }
-const { title, description } = Astro.props;
-const fullTitle = title === medecin.nom ? title : `${title} | ${medecin.nom}, cardiologue`;
+const { title, description, noindex = false } = Astro.props;
+const fullTitle = title === medecin.nom ? `${medecin.nom} | Cardiologue à Pornic et Nantes` : `${title} | ${medecin.nom}, cardiologue`;
+const canonique = new URL(Astro.url.pathname, Astro.site).href;
+const accueil = new URL(url('/'), Astro.site).href;
+const imageOg = new URL(url('/og-image.png'), Astro.site).href;
 ---
 <!doctype html>
 <html lang="fr">
@@ -22,7 +29,24 @@ const fullTitle = title === medecin.nom ? title : `${title} | ${medecin.nom}, ca
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonique} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content={`${medecin.nom}, cardiologue`} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonique} />
+    <meta property="og:image" content={imageOg} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${medecin.nom}, ${medecin.specialite}, Pornic et Nantes`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(schemaSite(accueil, imageOg))} />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f3ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a1528" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={policeTexte} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <script is:inline>
       // Avant le rendu, et après chaque navigation : thème choisi (sinon système) + marqueur JS
@@ -41,12 +65,12 @@ const fullTitle = title === medecin.nom ? title : `${title} | ${medecin.nom}, ca
   </head>
   <body>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
-    <p class="urgence">
-      <span class="wrap">
+    <aside class="urgence" aria-label="Urgence">
+      <p class="wrap">
         <span class="point" aria-hidden="true"></span>
         <span>En cas de douleur thoracique, <a href={urgence.tel}>appelez le 15</a>.</span>
-      </span>
-    </p>
+      </p>
+    </aside>
     <Header />
     <main id="contenu" tabindex="-1">
       <slot />
@@ -59,6 +83,15 @@ const fullTitle = title === medecin.nom ? title : `${title} | ${medecin.nom}, ca
           <feFuncR type="table" tableValues="0.047 1" />
           <feFuncG type="table" tableValues="0.102 0.478" />
           <feFuncB type="table" tableValues="0.2 0.541" />
+        </feComponentTransfer>
+      </filter>
+      <!-- Photos claires : noir -> nuit, tons moyens -> corail, blanc -> lin -->
+      <filter id="duotone-clair" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.047 1 0.965" />
+          <feFuncG type="table" tableValues="0.102 0.478 0.953" />
+          <feFuncB type="table" tableValues="0.2 0.541 0.937" />
         </feComponentTransfer>
       </filter>
     </svg>
@@ -79,7 +112,7 @@ const fullTitle = title === medecin.nom ? title : `${title} | ${medecin.nom}, ca
     font-size: var(--step--1);
     padding-block: 0.5rem;
   }
-  .urgence .wrap { display: flex; align-items: center; gap: 0.6rem; }
+  .urgence .wrap { display: flex; align-items: center; gap: 0.6rem; margin-block: 0; max-width: none; }
   .urgence a { color: inherit; font-weight: 700; text-underline-offset: 0.2em; }
   .point { width: 8px; height: 8px; border-radius: 50%; background: #ff7a8a; flex: none; }
   main:focus { outline: none; }

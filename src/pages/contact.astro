@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import EnTete from '../components/EnTete.astro';
-import { cabinets, secretariat, urgence, medecin, MAIIA_URL } from '../data/site';
-import { url } from '../lib/url';
+import CarteCabinet from '../components/CarteCabinet.astro';
+import TraceECG from '../components/TraceECG.astro';
+import { cabinets, secretariat, rdv, urgence, medecin, MAIIA_URL } from '../data/site';
 
 // vCard reprise de l'ancien site (cabinet principal de Pornic)
 const pornic = cabinets.find((c) => c.principal)!;
@@ -21,70 +22,77 @@ const vcard = [
   title="Contact"
   description="Contacter le cabinet de cardiologie du Dr. Zmouli : secrétariat au 02 40 82 27 57, rendez-vous en ligne sur Maiia, adresses à Pornic et Nantes."
 >
-  <EnTete titre="Contact" intro="Le secrétariat et la prise de rendez-vous en ligne." />
+  <EnTete titre="Contact" intro="Le secrétariat, la prise de rendez-vous en ligne et l’adresse de nos deux cabinets." />
 
-  <section class="wrap contact" aria-label="Moyens de contact">
-    <div class="bloc principal" data-reveal>
+  <!-- Secrétariat + Maiia -->
+  <section class="wrap joindre" aria-label="Joindre le cabinet">
+    <div class="secretariat" data-reveal>
       <h2>Secrétariat médical</h2>
       <p>{secretariat.texte}</p>
       <p class="tel"><a href={secretariat.telLien}>{secretariat.telAffiche}</a></p>
-    </div>
-
-    <div class="bloc" data-reveal style="--d:1">
-      <h2>Rendez-vous en ligne</h2>
-      <p>Disponible 24h/24 et 7j/7 sur la plateforme sécurisée Maiia.</p>
-      <p><a class="btn btn-pouls" href={MAIIA_URL}>Prendre rendez-vous <span class="fleche" aria-hidden="true">→</span></a></p>
-    </div>
-
-    <div class="bloc" data-reveal style="--d:2">
-      <h2>Adresses</h2>
-      {cabinets.map((c) => (
-        <p>
-          <strong>{c.nom}</strong><br />
-          {c.rue}, {c.codePostal} {c.ville}
-          {c.creneaux && <><br /><span class="creneaux">{c.creneaux}</span></>}
-          <br /><a class="lien" href={url(`/cabinets/#${c.id}`)}>Plan et horaires</a>
-        </p>
-      ))}
-    </div>
-
-    <div class="bloc" data-reveal style="--d:3">
-      <h2>Enregistrer le contact</h2>
-      <p>Enregistrez les coordonnées du cabinet directement dans votre répertoire mobile.</p>
       <p><a class="btn btn-ligne" href={`data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`} download="Dr_Safi_Med_ZMOULI.vcf">Enregistrer le contact</a></p>
-      <p class="note">Compatible iPhone et Android (format .vcf standard).</p>
+      <p class="note">Enregistrez les coordonnées du cabinet dans votre répertoire mobile (format .vcf, compatible iPhone et Android).</p>
     </div>
+    <div class="maiia" data-reveal style="--d:1">
+      <h2>Rendez-vous en ligne</h2>
+      <p>{rdv.texte}</p>
+      <p><a class="btn btn-pouls" href={MAIIA_URL}>Prendre rendez-vous sur Maiia <span class="fleche" aria-hidden="true">→</span></a></p>
+      <div class="maiia-trace"><TraceECG battements={2} delai={0} /></div>
+    </div>
+  </section>
 
-    <div class="bloc urgence" data-reveal style="--d:4">
-      <h2>Urgence</h2>
-      <p>En cas de douleur thoracique, <a href={urgence.tel}>appelez le 15</a>.</p>
+  <!-- Les deux cabinets -->
+  <section class="wrap cabinets" aria-labelledby="t-cabinets">
+    <h2 id="t-cabinets" data-reveal>Nos deux cabinets</h2>
+    <div class="cabinets-grille">
+      {cabinets.map((c, i) => <CarteCabinet cabinet={c} style={`--d:${i + 1}`} />)}
+    </div>
+  </section>
+
+  <!-- Urgence -->
+  <section class="urgence" aria-labelledby="t-urgence">
+    <div class="wrap urgence-grille">
+      <h2 id="t-urgence" data-reveal>Urgence cardiologique</h2>
+      <div data-reveal style="--d:1">
+        <p>En cas de douleur thoracique, appelez le 15.</p>
+        <p><a class="btn btn-urgence" href={urgence.tel}>Appeler le 15</a></p>
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .contact { display: grid; gap: var(--space-3); padding-bottom: var(--space-6); }
-  .bloc {
-    background: var(--surface);
+  .joindre { display: grid; gap: var(--space-3); padding-bottom: var(--space-6); }
+  .joindre > * { min-width: 0; }
+  .secretariat, .maiia {
     border-radius: var(--radius-img);
-    padding: clamp(1.5rem, 3vw, 2.5rem);
-    box-shadow: 0 0 0 1px var(--line);
+    padding: clamp(1.75rem, 4vw, 3rem);
   }
-  .bloc h2 { font-size: var(--step-2); }
-  .bloc p { color: var(--ink-2); }
-  .bloc strong { color: var(--ink); }
-  .tel a { font-family: var(--display); font-size: var(--step-4); line-height: 1; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .secretariat { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+  .secretariat h2, .maiia h2 { font-size: var(--step-2); }
+  .secretariat p { color: var(--ink-2); }
+  .tel a { font-family: var(--display); font-size: clamp(2rem, 0.6rem + 7vw, 5rem); line-height: 1; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; white-space: nowrap; }
   .tel a:hover { color: var(--pouls-texte); }
-  .creneaux { color: var(--pouls-texte); font-weight: 700; }
   .note { font-size: var(--step--1); }
-  .urgence { background: light-dark(var(--nuit), #13213b); box-shadow: none; }
-  .urgence h2, .urgence p, .urgence a { color: var(--on-nuit); }
-  .urgence a { font-weight: 700; }
+
+  .maiia { position: relative; background: light-dark(var(--nuit), #13213b); color: var(--on-nuit); display: flex; flex-direction: column; }
+  .maiia h2 { color: var(--on-nuit); }
+  .maiia p { color: var(--on-nuit-2); }
+  .maiia .btn-pouls { background: #ff7a8a; color: var(--nuit); align-self: flex-start; }
+  .maiia-trace { margin-top: auto; padding-top: var(--space-4); opacity: 0.9; }
+
+  .cabinets { padding-bottom: var(--space-6); }
+  .cabinets h2 { font-size: var(--step-3); }
+  .cabinets-grille { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); margin-top: var(--space-4); }
+
+  .urgence { background: var(--sand); padding-block: var(--space-6); border-top: 1px solid var(--line); }
+  .urgence-grille { display: grid; gap: var(--space-3); align-items: end; }
+  .urgence h2 { font-size: var(--step-4); line-height: 0.95; margin: 0; }
+  .urgence p { font-size: var(--step-1); }
+  .btn-urgence { background: var(--pouls); color: var(--on-pouls); font-size: var(--step-1); min-height: 60px; padding-inline: 2rem; }
 
   @media (min-width: 60rem) {
-    .contact { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .principal { grid-column: span 6; }
-    .bloc:nth-child(2), .bloc:nth-child(3) { grid-column: span 3; }
-    .bloc:nth-child(4), .urgence { grid-column: span 3; }
+    .joindre { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .urgence-grille { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-6); }
   }
 </style>

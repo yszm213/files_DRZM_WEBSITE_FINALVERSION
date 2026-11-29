@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import EnTete from '../components/EnTete.astro';
-import { medecin, secretariat, A_COMPLETER } from '../data/site';
+import { medecin, secretariat, mentionsLegales as ml, A_COMPLETER } from '../data/site';
+
+const manque = Object.values(ml).some((v) => v === null);
 import { url } from '../lib/url';
 ---
 <Base
@@ -11,22 +13,22 @@ import { url } from '../lib/url';
   <EnTete titre="Mentions légales" />
 
   <div class="wrap texte">
-    <p class="alerte" role="note">Les champs marqués <mark>{A_COMPLETER}</mark> doivent être renseignés avant la mise en ligne.</p>
+    {manque && <p class="alerte" role="note">Les champs marqués <mark>{A_COMPLETER}</mark> doivent être renseignés avant la mise en ligne (voir A_COMPLETER.md).</p>}
 
     <h2>Éditeur du site</h2>
     <dl>
       <dt>Nom</dt><dd>{medecin.nomComplet}, {medecin.specialite}</dd>
       <dt>N° RPPS</dt><dd>{medecin.rpps}</dd>
-      <dt>Forme d’exercice</dt><dd><mark>{A_COMPLETER}</mark></dd>
-      <dt>Adresse</dt><dd><mark>{A_COMPLETER}</mark></dd>
-      <dt>SIRET</dt><dd><mark>{A_COMPLETER}</mark></dd>
-      <dt>Ordre des médecins</dt><dd>Inscription au conseil départemental : <mark>{A_COMPLETER}</mark></dd>
+      <dt>Forme d’exercice</dt><dd>{ml.formeExercice ?? <mark>{A_COMPLETER}</mark>}</dd>
+      <dt>Adresse</dt><dd>{ml.adresse ?? <mark>{A_COMPLETER}</mark>}</dd>
+      <dt>SIRET</dt><dd>{ml.siret ?? <mark>{A_COMPLETER}</mark>}</dd>
+      <dt>Ordre des médecins</dt><dd>Inscription au conseil départemental : {ml.ordre ?? <mark>{A_COMPLETER}</mark>}</dd>
       <dt>Téléphone</dt><dd><a href={secretariat.telLien}>{secretariat.telAffiche}</a></dd>
-      <dt>E-mail</dt><dd><mark>{A_COMPLETER}</mark></dd>
+      <dt>E-mail</dt><dd>{ml.email ?? <mark>{A_COMPLETER}</mark>}</dd>
     </dl>
 
     <h2>Directeur de la publication</h2>
-    <p><mark>{A_COMPLETER}</mark></p>
+    <p>{ml.directeurPublication ?? <mark>{A_COMPLETER}</mark>}</p>
 
     <h2>Hébergement</h2>
     <p>GitHub, Inc. (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. <a href="https://github.com">github.com</a></p>
@@ -39,14 +41,14 @@ import { url } from '../lib/url';
       <li>Les cartes Google Maps ne sont chargées que si vous cliquez sur « Afficher la carte ». Google peut alors déposer des cookies.</li>
       <li>L’hébergeur peut conserver des journaux techniques (dont l’adresse IP) à des fins de sécurité.</li>
     </ul>
-    <p>Pour exercer vos droits (accès, rectification, suppression) : <mark>{A_COMPLETER}</mark></p>
+    <p>Pour exercer vos droits (accès, rectification, suppression) : {ml.contactDonnees ?? <mark>{A_COMPLETER}</mark>}</p>
 
     <h2>Informations médicales</h2>
     <p>Les informations et outils de ce site (glossaire, calculateur d’IMC) sont donnés à titre indicatif et ne remplacent pas une consultation. En cas de douleur thoracique, appelez le 15.</p>
 
     <h2>Crédits</h2>
     <ul>
-      <li>Photos d’illustration : Joshua Chehov, damien dufour et Pascal Bernardon sur <a href="https://unsplash.com">Unsplash</a> (Unsplash License).</li>
+      <li>Photos d’illustration : Joshua Chehov, Pascal Bernardon, Sasun Bughdaryan et Immo Wegmann sur <a href="https://unsplash.com">Unsplash</a> (Unsplash License).</li>
       <li>Polices : Atkinson Hyperlegible Next, Newsreader et Public Sans (SIL Open Font License).</li>
     </ul>
 

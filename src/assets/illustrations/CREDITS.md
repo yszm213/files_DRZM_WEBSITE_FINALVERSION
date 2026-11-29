@@ -5,15 +5,18 @@ Aucune ne représente le Dr Zmouli ni ses cabinets : sur le site, elles sont pr�
 
 **Pour remplacer une photo** : déposez la nouvelle image dans ce dossier avec **le même nom de fichier**
 (JPG, idéalement 2000 px de large ou plus), puis mettez à jour la ligne correspondante ci-dessous
-et le texte alternatif dans `src/pages/index.astro` si le sujet change.
+et le texte alternatif dans la page concernée si le sujet change.
+Les photos marquées « duotone » reçoivent automatiquement le traitement bleu nuit / corail.
 
 Licence : [Unsplash License](https://unsplash.com/license), utilisation commerciale gratuite, attribution non obligatoire (créditée ici par courtoisie). Licences vérifiées sur chaque page le 29/11/2026, aucune n'est « Unsplash+ ».
 
 | Fichier | Emplacement sur le site | Sujet | Photographe | Source |
 |---|---|---|---|---|
 | `examens.jpg` | Accueil, section « Examens et actes médicaux » (traitement duotone CSS appliqué automatiquement) | Écran de moniteur avec tracés ECG | Joshua Chehov ([@joshua_chehov](https://unsplash.com/@joshua_chehov)) | https://unsplash.com/photos/ZSo4axN3ZXI |
-| `pornic.jpg` | Accueil, carte « Pornic » | Pêcherie sur ponton, côte de Pornic | damien dufour ([@damiendufourphotographie](https://unsplash.com/@damiendufourphotographie)) | https://unsplash.com/photos/KTl45zukJnk |
-| `nantes.jpg` | Accueil, carte « Nantes » | Place Royale, Nantes | Pascal Bernardon ([@pbernardon](https://unsplash.com/@pbernardon)) | https://unsplash.com/photos/y2oHSYf5N5M |
+| `nantes.jpg` | Accueil, Cabinets et Contact, « Nantes » (pas encore de vraie photo du cabinet de Nantes) | Place Royale, Nantes | Pascal Bernardon ([@pbernardon](https://unsplash.com/@pbernardon)) | https://unsplash.com/photos/y2oHSYf5N5M |
+| `medecin.jpg` | Page « Le médecin » (duotone) | Tracé cardiaque sur écran noir | Joshua Chehov ([@joshua_chehov](https://unsplash.com/@joshua_chehov)) | https://unsplash.com/photos/oCSol-lBtVA |
+| `consultation.jpg` | Page « Préparer sa consultation » (duotone) | Porte-documents et stéthoscope | Sasun Bughdaryan ([@sasun1990](https://unsplash.com/@sasun1990)) | https://unsplash.com/photos/7n2suA0AmjY |
+| `prevention.jpg` | Page « Prévention » (duotone) | Stéthoscope et tensiomètre | Immo Wegmann ([@tinkerman](https://unsplash.com/@tinkerman)) | https://unsplash.com/photos/njrDE70M2VI |
 
 ## Photos réelles (hors de ce dossier)
 

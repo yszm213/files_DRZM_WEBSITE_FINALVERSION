@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import EnTete from '../components/EnTete.astro';
 import BandeRdv from '../components/BandeRdv.astro';
+import Illustration from '../components/Illustration.astro';
+import photoConsultation from '../assets/illustrations/consultation.jpg';
 import { documentsAApporter, faq, medecin, glossaire } from '../data/site';
 import { url } from '../lib/url';
 
@@ -19,15 +21,18 @@ const examens = medecin.actes.map((acte) => ({
 ---
 <Base
   title="Préparer sa consultation"
-  description="Préparer votre consultation de cardiologie : documents à apporter, questions fréquentes (être à jeun, tenue pour l'épreuve d'effort, nouveaux patients) et examens réalisés au cabinet."
+  description="Préparer sa consultation de cardiologie : documents à apporter, questions fréquentes (jeûne, épreuve d'effort, nouveaux patients) et examens réalisés."
 >
   <EnTete titre="Préparer votre consultation" intro="Tout ce qu’il faut savoir avant de venir au cabinet." />
 
   <section class="wrap documents" aria-labelledby="t-documents">
-    <h2 id="t-documents" data-reveal>Documents à apporter le jour J</h2>
-    <ul>
-      {documentsAApporter.map((d, i) => <li data-reveal style={`--d:${i}`}>{d}</li>)}
-    </ul>
+    <div>
+      <h2 id="t-documents" data-reveal>Documents à apporter le jour J</h2>
+      <ul>
+        {documentsAApporter.map((d, i) => <li data-reveal style={`--d:${i}`}>{d}</li>)}
+      </ul>
+    </div>
+    <Illustration src={photoConsultation} alt="Porte-documents et stéthoscope" fond="clair" ratio="4 / 3" sizes="(min-width: 60rem) 42vw, 100vw" />
   </section>
 
   <section class="wrap questions" aria-labelledby="t-faq">
@@ -62,6 +67,8 @@ const examens = medecin.actes.map((acte) => ({
   section { padding-bottom: var(--space-6); }
   h2 { font-size: var(--step-3); }
 
+  .documents { display: grid; gap: var(--space-5); align-items: center; }
+  @media (min-width: 60rem) { .documents { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-6); } }
   .documents ul { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: grid; gap: var(--space-3); }
   .documents li { position: relative; padding-left: 2.5rem; font-size: var(--step-1); line-height: 1.45; max-width: 46ch; }
   .documents li::before {

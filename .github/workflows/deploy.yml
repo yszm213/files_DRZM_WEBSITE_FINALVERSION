@@ -1,0 +1,42 @@
+# Déploiement du site Astro sur GitHub Pages.
+# INACTIF tant que : (1) ce fichier n'est pas sur la branche main, ET (2) Settings > Pages > Source
+# n'est pas réglé sur « GitHub Actions ». Voir DEPLOIEMENT.md.
+name: Déployer sur GitHub Pages
+
+on:
+  # Ne se déclenche que sur main : rien ne part tant que refonte-astro n'est pas fusionnée.
+  push:
+    branches: [main]
+  # Lancement manuel depuis l'onglet Actions (disponible une fois le fichier sur main).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un seul déploiement à la fois ; on n'annule pas un déploiement en cours.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+      - name: Installer, construire et publier l'artefact
+        uses: withastro/action@v6
+        # Le gestionnaire de paquets (npm) est détecté via package-lock.json.
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

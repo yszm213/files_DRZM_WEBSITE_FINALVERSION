@@ -2,10 +2,12 @@
 import Base from '../layouts/Base.astro';
 import EnTete from '../components/EnTete.astro';
 import BandeRdv from '../components/BandeRdv.astro';
+import Illustration from '../components/Illustration.astro';
+import photoPrevention from '../assets/illustrations/prevention.jpg';
 import { imc } from '../data/site';
 ---
 <Base
-  title="Prévention et calcul de l'IMC"
+  title="Prévention et IMC"
   description="Prévention cardiovasculaire : calculez votre Indice de Masse Corporelle (IMC). Résultat indicatif, ne remplace pas une consultation."
 >
   <EnTete titre="La prévention cardiovasculaire" intro={imc.intro[0]} />
@@ -15,6 +17,7 @@ import { imc } from '../data/site';
       <h2 id="t-imc">Calculateur d’IMC</h2>
       <p>{imc.intro[1]}</p>
       <p class="avertissement" role="note">{imc.avertissement}</p>
+      <Illustration src={photoPrevention} alt="Stéthoscope et tensiomètre" fond="clair" ratio="4 / 3" sizes="(min-width: 60rem) 38vw, 100vw" />
     </div>
 
     <form class="formulaire" data-reveal style="--d:1" novalidate>
@@ -56,6 +59,10 @@ import { imc } from '../data/site';
       const r = calculerImc((form.poids as HTMLInputElement).value, (form.taille as HTMLInputElement).value);
       zone.hidden = false;
       zone.dataset.categorie = r.ok ? r.categorie : 'erreur';
+      if (!r.ok) {
+        const vide = [form.poids, form.taille].find((c) => !(c as HTMLInputElement).value.trim()) as HTMLInputElement | undefined;
+        (vide ?? (form.poids as HTMLInputElement)).focus();
+      }
       texte.textContent = r.ok ? r.message : r.erreur;
       // Jauge de 15 à 40 d'IMC
       if (r.ok) curseur.style.left = `${Math.min(100, Math.max(0, ((r.imc - 15) / 25) * 100))}%`;
@@ -65,8 +72,10 @@ import { imc } from '../data/site';
 
 <style>
   .outil { display: grid; gap: var(--space-5); padding-bottom: var(--space-6); align-items: start; }
+  .outil > * { min-width: 0; }
   .explication h2 { font-size: var(--step-3); }
   .explication p { font-size: var(--step-1); color: var(--ink-2); }
+  .explication :global(.illustration) { margin-top: var(--space-4); }
   .avertissement {
     color: var(--ink) !important;
     font-weight: 700;
@@ -87,6 +96,7 @@ import { imc } from '../data/site';
   input {
     font: inherit;
     font-size: var(--step-1);
+    width: 100%;
     min-height: 56px;
     padding: 0.6rem 1rem;
     border: 1.5px solid var(--line);
@@ -126,6 +136,6 @@ import { imc } from '../data/site';
 
   @media (min-width: 60rem) {
     .outil { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-6); }
-    .explication { position: sticky; top: calc(var(--header-h) + var(--space-3)); }
+    .formulaire { position: sticky; top: calc(var(--header-h) + var(--space-3)); }
   }
 </style>

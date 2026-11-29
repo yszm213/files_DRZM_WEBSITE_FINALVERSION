@@ -4,7 +4,7 @@ import EnTete from '../components/EnTete.astro';
 import { MAIIA_URL } from '../data/site';
 import { url } from '../lib/url';
 ---
-<Base title="Page introuvable" description="Cette page n'existe pas ou a été déplacée.">
+<Base title="Page introuvable" description="Cette page n'existe pas ou a été déplacée." noindex>
   <EnTete titre="Page introuvable" intro="Cette page n’existe pas ou a été déplacée.">
     <div class="actions">
       <a class="btn btn-pouls" href={url('/')}>Retour à l’accueil</a>

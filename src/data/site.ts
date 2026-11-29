@@ -3,6 +3,37 @@
 
 export const MAIIA_URL = 'https://www.maiia.com/cardiologue/44210-pornic/zmouli-safi-med';
 
+// ======================= À COMPLÉTER PAR LE CABINET (voir A_COMPLETER.md) =======================
+// Laisser `null` tant que l'info n'est pas connue : le site affiche alors un marqueur jaune.
+// Une fois renseignée, l'info apparaît partout (pages, horaires, données Google) sans autre retouche.
+
+// Heure de fin des consultations du jeudi matin à Pornic, au format '13h00'.
+export const finJeudiMatinPornic: string | null = null;
+
+// Mentions légales (page /mentions-legales/).
+export const mentionsLegales: Record<
+  'formeExercice' | 'adresse' | 'siret' | 'ordre' | 'email' | 'directeurPublication' | 'contactDonnees',
+  string | null
+> = {
+  formeExercice: null, // ex. 'Exercice libéral' ou 'SELARL Cardiologie Zmouli'
+  adresse: null, // adresse de l'éditeur, ex. '23 Boulevard de Linz, 44210 Pornic'
+  siret: null, // 14 chiffres
+  ordre: null, // conseil départemental et n° d'inscription, ex. 'Loire-Atlantique, n° 12345'
+  email: null, // adresse e-mail de contact du site
+  directeurPublication: null, // ex. 'Dr Safi Med Zmouli'
+  contactDonnees: null, // e-mail ou adresse pour les demandes RGPD (accès, rectification, suppression)
+};
+// ================================================================================================
+
+export const A_COMPLETER = 'À COMPLÉTER';
+export const A_CONFIRMER = 'À CONFIRMER';
+// Jeudi : le site d'origine dit « 08h00 – 19h00 (Nantes l'après-midi) » et « Nantes de 14h00 à 19h00 ».
+// L'heure de fin du matin à Pornic n'y figure pas : on ne la devine pas (décision du 29/11/2026).
+export const jeudiAConfirmer = finJeudiMatinPornic === null;
+export const noteJeudi = finJeudiMatinPornic
+  ? `Jeudi : Pornic de 08h00 à ${finJeudiMatinPornic}, puis Nantes de 14h00 à 19h00.`
+  : 'Jeudi matin à Pornic : heure de fin non précisée. L’après-midi, consultations à Nantes de 14h00 à 19h00.';
+
 export const medecin = {
   nom: 'Dr. Safi Med ZMOULI',
   nomComplet: 'Docteur Safi Med ZMOULI',
@@ -146,6 +177,3 @@ export const imc = {
   ],
   avertissement: 'Résultat indicatif, ne remplace pas une consultation.',
 };
-
-// Mentions légales : infos à fournir par le cabinet (décision du 29/11/2026)
-export const A_COMPLETER = 'À COMPLÉTER';

@@ -1,0 +1,23 @@
+---
+// Photo d'illustration provisoire : cadre, duotone bleu nuit / corail, révélée au scroll, parallaxe.
+// Fichiers et crédits : src/assets/illustrations/CREDITS.md
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  ratio?: string;
+  sizes?: string;
+  duotone?: boolean;
+  fond?: 'sombre' | 'clair'; // photo à fond clair : variante trois tons
+  class?: string;
+}
+const { src, alt, ratio = '4 / 5', sizes = '(min-width: 60rem) 40vw, 100vw', duotone = true, fond = 'sombre', class: classe } = Astro.props;
+---
+<figure class:list={['illustration', classe]} data-reveal-image>
+  <div class:list={['cadre', 'parallaxe', { duotone: duotone && fond === 'sombre', 'duotone-clair': duotone && fond === 'clair' }]} style={`aspect-ratio:${ratio}`}>
+    <Image src={src} alt={`${alt} (photo d’illustration)`} widths={[480, 800, 1200]} sizes={sizes} />
+  </div>
+  <figcaption>Photo d’illustration</figcaption>
+</figure>

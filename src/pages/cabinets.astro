@@ -3,78 +3,101 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import EnTete from '../components/EnTete.astro';
 // Photos d'illustration provisoires : voir src/assets/illustrations/CREDITS.md
-import photoPornic from '../assets/illustrations/pornic.jpg';
+import facadePornic from '../assets/cabinet-pornic.jpg';
 import photoNantes from '../assets/illustrations/nantes.jpg';
-import { cabinets, horaires, secretariat, rdv, MAIIA_URL } from '../data/site';
+import { cabinets, horaires, secretariat, rdv, noteJeudi, jeudiAConfirmer, A_CONFIRMER, MAIIA_URL } from '../data/site';
 
 const photos = {
-  pornic: { src: photoPornic, alt: 'Pêcherie sur ponton, sur la côte de Pornic (photo d’illustration)' },
-  nantes: { src: photoNantes, alt: 'La place Royale à Nantes (photo d’illustration)' },
+  // Pornic : vraie photo (format portrait) ; Nantes : illustration en bandeau, faute de vraie photo
+  pornic: { src: facadePornic, alt: 'Entrée du cabinet, 23 Boulevard de Linz à Pornic', position: '50% 40%', illustration: false },
+  nantes: { src: photoNantes, alt: 'La place Royale à Nantes (photo d’illustration)', position: '50% 45%', illustration: true },
 };
 const adresse = (c: (typeof cabinets)[number]) => `${c.rue}, ${c.codePostal} ${c.ville}`;
 ---
 <Base
   title="Cabinets et horaires"
-  description="Horaires d'ouverture, adresses et plans d'accès des cabinets de cardiologie du Dr. Zmouli à Pornic (23 Boulevard de Linz) et Nantes (4 Rue Eric Tabarly). Rendez-vous en ligne sur Maiia."
+  description="Horaires, adresses et plans d'accès des cabinets de cardiologie du Dr Zmouli à Pornic (23 bd de Linz) et Nantes (4 rue Eric Tabarly). RDV sur Maiia."
 >
   <EnTete titre="Prendre rendez-vous & accès" intro="Retrouvez toutes les informations pour organiser votre consultation." />
 
-  <!-- Rendez-vous + horaires -->
-  <section class="wrap rdv-horaires" aria-label="Rendez-vous et horaires">
-    <div class="rdv" data-reveal>
-      <h2>Prendre rendez-vous</h2>
+  <!-- Rendez-vous -->
+  <section class="wrap rdv" aria-labelledby="t-rdv">
+    <div data-reveal>
+      <h2 id="t-rdv">Prendre rendez-vous</h2>
       <p>{rdv.texte}</p>
       <p><a class="btn btn-pouls" href={MAIIA_URL}>Accéder à mon espace Maiia <span class="fleche" aria-hidden="true">→</span></a></p>
-      <h3>Secrétariat médical</h3>
+    </div>
+    <div data-reveal style="--d:1">
+      <h2>Secrétariat médical</h2>
       <p>{secretariat.texte}</p>
       <p class="tel"><a href={secretariat.telLien}>{secretariat.telAffiche}</a></p>
     </div>
-
-    <div class="horaires" data-reveal style="--d:1">
-      <h2 id="t-horaires">Horaires d’ouverture</h2>
-      <p>Le secrétariat et les cabinets vous accueillent aux horaires suivants :</p>
-      <table aria-labelledby="t-horaires">
-        <thead class="visually-hidden"><tr><th scope="col">Jour</th><th scope="col">Horaires</th><th scope="col">Lieu</th></tr></thead>
-        <tbody>
-          {horaires.map((h) => (
-            <tr data-jour={h.jour}>
-              <th scope="row">{h.nom} <span class="auj" hidden>(aujourd’hui)</span></th>
-              <td>{h.heures}</td>
-              <td class="lieu">{h.lieu ?? ''}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   </section>
 
-  <!-- Les deux cabinets -->
-  {cabinets.map((c, i) => (
-    <section class="wrap cabinet" id={c.id} aria-labelledby={`t-${c.id}`}>
-      <div class="cabinet-infos" data-reveal>
-        <h2 id={`t-${c.id}`}>{c.nom}{c.principal && <span class="principal"> (principal)</span>}</h2>
-        <p class="adresse">{c.rue}<br />{c.codePostal} {c.ville}</p>
-        {c.note && <p>{c.note}</p>}
-        {c.creneaux && <p class="creneaux">{c.creneaux}</p>}
-        <p>
-          <a class="lien" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(adresse(c))}`}>
-            Itinéraire<span class="visually-hidden"> vers le {c.nom.charAt(0).toLowerCase() + c.nom.slice(1)}</span> (Google Maps) <span class="fleche" aria-hidden="true">→</span>
-          </a>
-        </p>
-      </div>
-      <div class="carte cadre" data-reveal style={`--d:${i + 1}`}>
-        <div class="carte-fond" data-carte={adresse(c)} data-titre={`Carte : ${c.nom}`}>
-          <Image src={photos[c.id].src} alt={photos[c.id].alt} widths={[480, 800, 1100]} sizes="(min-width: 60rem) 45vw, 100vw" />
-          <span class="badge-illustration" aria-hidden="true">Photo d’illustration</span>
-          <div class="carte-action">
-            <button class="btn btn-encre" type="button">Afficher la carte</button>
-            <p>La carte est fournie par Google Maps, qui peut déposer des cookies.</p>
+  <!-- Une section par cabinet -->
+  {cabinets.map((c) => (
+    <section class:list={['site', { 'site--portrait': !photos[c.id].illustration }]} id={c.id} aria-labelledby={`t-${c.id}`}>
+      <div class="wrap">
+        <h2 class="site-titre" id={`t-${c.id}`} data-reveal>
+          {c.nom}{c.principal && <span class="principal"> (principal)</span>}
+        </h2>
+        <div class="site-corps">
+        <figure class="site-photo" data-reveal-image>
+          <div class="cadre parallaxe">
+            <Image src={photos[c.id].src} alt={photos[c.id].alt} widths={photos[c.id].illustration ? [640, 1000, 1600] : [400, 800, 1200]} sizes="(min-width: 78rem) 78rem, 100vw" style={`object-position:${photos[c.id].position}`} />
+            {photos[c.id].illustration && <span class="badge-illustration" aria-hidden="true">Photo d’illustration</span>}
           </div>
+        </figure>
+
+        <div class="site-grille">
+          <div class="bloc" data-reveal>
+            <h3>Adresse et accès</h3>
+            <p class="adresse">{c.rue}<br />{c.codePostal} {c.ville}</p>
+            {c.note && <p>{c.note}</p>}
+            <p>
+              <a class="lien" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(adresse(c))}`}>
+                Itinéraire<span class="visually-hidden"> vers le {c.nom.charAt(0).toLowerCase() + c.nom.slice(1)}</span> (Google Maps) <span class="fleche" aria-hidden="true">→</span>
+              </a>
+            </p>
+          </div>
+
+          <div class="bloc" data-reveal style="--d:1">
+            <h3 id={`h-${c.id}`}>Horaires</h3>
+            {c.creneaux ? (
+              <p class="creneaux">{c.creneaux}</p>
+            ) : (
+              <>
+                <p>Le secrétariat et les cabinets vous accueillent aux horaires suivants :</p>
+                <table aria-labelledby={`h-${c.id}`}>
+                  <thead class="visually-hidden"><tr><th scope="col">Jour</th><th scope="col">Horaires</th><th scope="col">Lieu</th></tr></thead>
+                  <tbody>
+                    {horaires.map((h) => (
+                      <tr data-jour={h.jour}>
+                        <th scope="row">{h.nom} <span class="auj" hidden>(aujourd’hui)</span></th>
+                        <td class="heures">{h.heures}</td>
+                        <td class="lieu">{h.lieu ?? ''}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p class="note-jeudi">{jeudiAConfirmer && <mark class="a-verifier">{A_CONFIRMER}</mark>} {noteJeudi}</p>
+              </>
+            )}
+          </div>
+
+          <div class="carte" data-reveal style="--d:2">
+            <div class="carte-fond" data-carte={adresse(c)} data-titre={`Carte : ${c.nom}`}>
+              <svg class="carte-ecg" viewBox="0 0 44 24" aria-hidden="true"><path d="M1 14h11l3-6 4 14 5-21 4 13h15" /></svg>
+              <p class="carte-adresse">{adresse(c)}</p>
+              <button class="btn btn-clair" type="button">Afficher la carte</button>
+              <p class="carte-note">La carte est fournie par Google Maps, qui peut déposer des cookies.</p>
+            </div>
+          </div>
+        </div>
         </div>
       </div>
     </section>
   ))}
-
 </Base>
 
 <script>
@@ -100,54 +123,73 @@ const adresse = (c: (typeof cabinets)[number]) => `${c.rue}, ${c.codePostal} ${c
 </script>
 
 <style>
-  .rdv-horaires { display: grid; gap: var(--space-5); padding-bottom: var(--space-6); align-items: start; }
-  .rdv h2, .horaires h2 { font-size: var(--step-2); }
-  .rdv h3 { font-family: var(--font); font-size: var(--step-0); font-weight: 700; letter-spacing: 0; margin: var(--space-4) 0 var(--space-1); }
-  .rdv p, .horaires > p { color: var(--ink-2); }
+  .rdv { display: grid; gap: var(--space-4); padding-bottom: var(--space-6); }
+  .rdv h2 { font-size: var(--step-2); }
+  .rdv p { color: var(--ink-2); }
   .tel a { font-family: var(--display); font-size: var(--step-3); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
   .tel a:hover { color: var(--pouls-texte); }
 
-  .horaires {
+  .site { padding-block: var(--space-6); }
+  .site:nth-of-type(even) { background: var(--sand); }
+  .site-titre { font-size: var(--step-4); line-height: 0.95; letter-spacing: -0.035em; }
+  .principal { font-family: var(--font); font-size: var(--step-1); color: var(--ink-2); letter-spacing: 0; }
+
+  .site-photo .cadre { position: relative; aspect-ratio: 4 / 3; }
+  .site-photo .badge-illustration { top: var(--space-2); bottom: auto; }
+
+  .site-grille { display: grid; gap: var(--space-3); margin-top: var(--space-4); align-items: stretch; }
+  .site-grille > * { min-width: 0; }
+  .bloc {
     background: var(--surface);
     border-radius: var(--radius-img);
-    padding: clamp(1.5rem, 3vw, 2.5rem);
+    padding: clamp(1.5rem, 3vw, 2.25rem);
     box-shadow: 0 0 0 1px var(--line);
   }
-  table { width: 100%; border-collapse: collapse; font-size: var(--step-0); }
-  th, td { text-align: left; padding: 0.85rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .bloc h3 { font-size: var(--step-2); }
+  .bloc p { color: var(--ink-2); }
+  .adresse { font-size: var(--step-1); color: var(--ink) !important; }
+  .creneaux { font-family: var(--display); font-size: var(--step-2); line-height: 1.2; color: var(--ink) !important; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 0.6rem 0.4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
   tr:last-child th, tr:last-child td { border-bottom: 0; }
   th { font-weight: 700; padding-left: 0; }
-  td:nth-child(2) { white-space: nowrap; }
-  .lieu { color: var(--ink-2); }
+  .heures { white-space: nowrap; }
+  @media (max-width: 22rem) { .heures { white-space: normal; } }
+  .lieu { color: var(--ink-2); font-size: var(--step--1); }
   tr[data-jour='4'] .lieu { color: var(--pouls-texte); font-weight: 700; }
-  tr[data-jour='0'] td:nth-child(2) { color: var(--pouls-texte); font-weight: 700; }
+  tr[data-jour='0'] .heures { color: var(--pouls-texte); font-weight: 700; }
   .aujourdhui { background: var(--sand); }
-  .aujourdhui th { padding-left: 0.75rem; }
+  .aujourdhui th { padding-left: 0.6rem; }
+  .auj:not([hidden]) { display: block; }
+  .note-jeudi { font-size: var(--step--1); margin: var(--space-2) 0 0; }
   .auj { font-weight: 400; color: var(--pouls-texte); font-size: var(--step--1); }
 
-  .cabinet { display: grid; gap: var(--space-4); align-items: center; padding-block: var(--space-5); border-top: 1px solid var(--line); }
-  .cabinet:last-of-type { padding-bottom: var(--space-6); }
-  .cabinet h2 { font-size: var(--step-3); }
-  .principal { font-family: var(--font); font-size: var(--step-0); color: var(--ink-2); letter-spacing: 0; }
-  .adresse { font-size: var(--step-1); }
-  .creneaux { font-weight: 700; color: var(--pouls-texte); }
-
-  .carte { position: relative; aspect-ratio: 4 / 3; background: var(--sand); }
-  .carte-fond { position: absolute; inset: 0; }
-  .carte-fond :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .carte-fond .badge-illustration { top: var(--space-2); bottom: auto; }
-  .carte-action {
-    position: absolute; inset: auto 0 0 0;
-    padding: var(--space-3);
-    background: linear-gradient(transparent, rgb(12 26 51 / 0.85));
-    color: #f6f3ef;
+  .carte {
+    position: relative;
+    min-height: 22rem;
+    border-radius: var(--radius-img);
+    overflow: hidden;
+    background: light-dark(var(--nuit), #13213b);
+    color: var(--on-nuit);
   }
-  .carte-action p { margin: var(--space-1) 0 0; font-size: var(--step--1); }
-  .carte-action .btn-encre { background: #f6f3ef; color: #0c1a33; }
+  .carte-fond { position: relative; min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-2); padding: clamp(1.5rem, 3vw, 2.25rem); }
+  .carte-ecg { width: 4rem; flex: none; margin-bottom: auto; }
+  .carte-ecg path { fill: none; stroke: #ff7a8a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .carte-adresse { font-family: var(--display); font-size: var(--step-2); line-height: 1.15; color: var(--on-nuit); margin: 0; }
+  .btn-clair { background: #f6f3ef; color: #0c1a33; align-self: flex-start; }
+  .carte-note { font-size: var(--step--1); color: var(--on-nuit-2); margin: 0; }
   .carte :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
   @media (min-width: 60rem) {
-    .rdv-horaires { grid-template-columns: 1fr 1fr; gap: var(--space-6); }
-    .cabinet { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-6); }
+    .rdv { grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+    .site-photo .cadre { aspect-ratio: 21 / 9; }
+    .site-grille { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    /* Vraie photo en portrait : photo à gauche, blocs à droite, carte en pleine largeur dessous */
+    .site--portrait .site-corps { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3); align-items: start; }
+    .site--portrait .site-photo .cadre { aspect-ratio: 4 / 5; }
+    .site--portrait .site-grille { margin-top: 0; grid-template-columns: 1fr; }
+    .site--portrait .carte { min-height: 16rem; }
   }
 </style>

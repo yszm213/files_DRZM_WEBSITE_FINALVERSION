@@ -4,6 +4,8 @@ import Base from '../layouts/Base.astro';
 import EnTete from '../components/EnTete.astro';
 import BandeRdv from '../components/BandeRdv.astro';
 import portrait from '../assets/dr-zmouli.jpg';
+import Illustration from '../components/Illustration.astro';
+import photoActes from '../assets/illustrations/medecin.jpg';
 import { medecin, MAIIA_URL } from '../data/site';
 ---
 <Base
@@ -13,9 +15,9 @@ import { medecin, MAIIA_URL } from '../data/site';
   <EnTete titre={medecin.nom} intro={`${medecin.specialite}, à Pornic et à Nantes.`} />
 
   <section class="wrap presentation" aria-labelledby="t-presentation">
-    <figure class="portrait" data-reveal>
+    <figure class="portrait" data-reveal-image>
       <div class="cadre">
-        <Image src={portrait} alt={`Portrait du ${medecin.nom}`} widths={[170]} sizes="(min-width: 60rem) 26rem, 100vw" loading="eager" />
+        <Image src={portrait} alt={`Portrait du ${medecin.nom}`} widths={[400, 800, 1200]} sizes="(min-width: 60rem) 26rem, 100vw" loading="eager" />
       </div>
       <figcaption>N° RPPS : {medecin.rpps}</figcaption>
     </figure>
@@ -27,10 +29,13 @@ import { medecin, MAIIA_URL } from '../data/site';
   </section>
 
   <section class="wrap actes" aria-labelledby="t-actes">
-    <h2 id="t-actes" data-reveal>Expertises &amp; actes médicaux</h2>
-    <ul>
-      {medecin.actes.map((a, i) => <li data-reveal style={`--d:${i}`}>{a}</li>)}
-    </ul>
+    <div>
+      <h2 id="t-actes" data-reveal>Expertises &amp; actes médicaux</h2>
+      <ul>
+        {medecin.actes.map((a, i) => <li data-reveal style={`--d:${i}`}>{a}</li>)}
+      </ul>
+    </div>
+    <Illustration class="actes-photo" src={photoActes} alt="Tracé cardiaque sur un écran" sizes="(min-width: 60rem) 34vw, 100vw" />
   </section>
 
   <BandeRdv />
@@ -44,7 +49,7 @@ import { medecin, MAIIA_URL } from '../data/site';
   .texte p:first-of-type { font-family: var(--display); font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.015em; color: var(--ink); }
   .texte .btn { margin-top: var(--space-2); }
 
-  .actes { padding-bottom: var(--space-6); }
+  .actes { padding-bottom: var(--space-6); display: grid; gap: var(--space-5); align-items: start; }
   .actes ul { list-style: none; padding: 0; margin: var(--space-4) 0 0; border-top: 1px solid var(--line); display: grid; }
   .actes li {
     font-family: var(--display);
@@ -58,6 +63,7 @@ import { medecin, MAIIA_URL } from '../data/site';
   @media (min-width: 60rem) {
     .presentation { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-6); }
     .portrait { position: sticky; top: calc(var(--header-h) + var(--space-3)); }
-    .actes ul { grid-template-columns: 1fr 1fr; column-gap: var(--space-5); }
+    .actes { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-6); }
+    .actes :global(.actes-photo) { position: sticky; top: calc(var(--header-h) + var(--space-3)); }
   }
 </style>

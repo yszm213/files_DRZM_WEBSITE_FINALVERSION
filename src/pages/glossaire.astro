@@ -21,7 +21,7 @@ for (const t of termes) {
   <div class="wrap outils">
     <label class="recherche" for="recherche">
       <span>Rechercher un terme</span>
-      <input id="recherche" type="search" placeholder="Ex : AVC, tension, valve…" autocomplete="off" />
+      <input id="recherche" name="q" type="search" placeholder="Ex : AVC, tension, valve…" autocomplete="off" />
     </label>
     <nav class="lettres" aria-label="Index alphabétique">
       {[...groupes.keys()].map((l) => <a href={`#lettre-${l}`}>{l}</a>)}
@@ -101,8 +101,8 @@ for (const t of termes) {
   .compteur { margin: 0; color: var(--ink-2); min-height: 1.6em; }
 
   .liste { padding-block: var(--space-4) var(--space-6); }
-  .groupe { display: grid; gap: var(--space-2); padding-block: var(--space-3); border-bottom: 1px solid var(--line); scroll-margin-top: var(--header-h); }
-  @media (min-width: 60rem) { .groupe { scroll-margin-top: calc(var(--header-h) + 9rem); } }
+  .groupe { display: grid; gap: var(--space-2); padding-block: var(--space-3); border-bottom: 1px solid var(--line); }
+  @media (min-width: 60rem) { .groupe { scroll-margin-top: 9rem; } } /* + barre de recherche collante */
   .groupe h2 { font-size: var(--step-3); color: var(--pouls); margin: 0; }
   dl { margin: 0; display: grid; gap: var(--space-3); }
   dt { font-family: var(--display); font-size: var(--step-1); font-weight: 600; }

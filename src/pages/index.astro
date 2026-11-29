@@ -3,31 +3,24 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import TraceECG from '../components/TraceECG.astro';
 import BandeRdv from '../components/BandeRdv.astro';
+import CarteCabinet from '../components/CarteCabinet.astro';
 import cabinetPornic from '../assets/cabinet-pornic.jpg';
 import portrait from '../assets/dr-zmouli.jpg';
 // Photos d'illustration provisoires : voir src/assets/illustrations/CREDITS.md
 import photoExamens from '../assets/illustrations/examens.jpg';
-import photoPornic from '../assets/illustrations/pornic.jpg';
-import photoNantes from '../assets/illustrations/nantes.jpg';
-import { medecin, accueil, secretariat, cabinets, horaires, documentsAApporter, MAIIA_URL } from '../data/site';
+import { medecin, accueil, secretariat, cabinets, documentsAApporter, MAIIA_URL } from '../data/site';
 import { url } from '../lib/url';
 
 const mots = accueil.titre.split(' ');
-const semaine = horaires.find((h) => h.jour === 1)!;
-const samedi = horaires.find((h) => h.jour === 6)!;
 
 // Section médecin : la première phrase en grand, le reste en corps de texte
 const [phraseForte, ...suite] = medecin.presentation[0].split(/(?<=\.)\s+/);
 const corps = [suite.join(' '), ...medecin.presentation.slice(1)];
 
-const photosCabinets = {
-  pornic: { src: photoPornic, alt: 'Pêcherie sur ponton, sur la côte de Pornic (photo d’illustration)' },
-  nantes: { src: photoNantes, alt: 'La place Royale à Nantes (photo d’illustration)' },
-};
 ---
 <Base
   title={medecin.nom}
-  description="Cabinet de cardiologie du Dr. Safi Med Zmouli à Pornic et Nantes : prévention, diagnostic et traitement des maladies cardiovasculaires. Prise de rendez-vous en ligne sur Maiia."
+  description="Cabinet de cardiologie du Dr Safi Med Zmouli à Pornic et Nantes : prévention, diagnostic et traitement des maladies cardiovasculaires. RDV en ligne sur Maiia."
 >
   <!-- 1. Hero -->
   <section class="hero" aria-labelledby="titre">
@@ -51,7 +44,7 @@ const photosCabinets = {
           <Image
             src={cabinetPornic}
             alt="Entrée du cabinet, 23 Boulevard de Linz à Pornic"
-            widths={[400]}
+            widths={[400, 800, 1200]}
             sizes="(min-width: 68rem) 40vw, 100vw"
             loading="eager"
             fetchpriority="high"
@@ -74,7 +67,7 @@ const photosCabinets = {
     <div class="wrap medecin-grille">
       <figure class="medecin-photo" data-reveal>
         <div class="cadre">
-          <Image src={portrait} alt={`Portrait du ${medecin.nom}`} widths={[170]} sizes="(min-width: 60rem) 26rem, 100vw" />
+          <Image src={portrait} alt={`Portrait du ${medecin.nom}`} widths={[400, 800, 1200]} sizes="(min-width: 60rem) 26rem, 100vw" />
         </div>
         <figcaption>{medecin.nom}<br /><span>{medecin.specialite}, RPPS {medecin.rpps}</span></figcaption>
       </figure>
@@ -109,25 +102,7 @@ const photosCabinets = {
       <h2 id="t-cabinets" data-reveal>Deux cabinets, à Pornic et à Nantes</h2>
       <div class="cabinets-grille">
         {cabinets.map((c, i) => (
-          <article class="cabinet" data-reveal style={`--d:${i + 1}`}>
-            <div class="cabinet-photo">
-              <Image src={photosCabinets[c.id].src} alt={photosCabinets[c.id].alt} widths={[480, 800, 1100]} sizes="(min-width: 60rem) 36rem, 100vw" />
-              <span class="badge-illustration" aria-hidden="true">Photo d’illustration</span>
-            </div>
-            <div class="cabinet-corps">
-              <h3 class="cabinet-ville">{c.ville}</h3>
-              <p class="cabinet-adresse">{c.rue}<br />{c.codePostal} {c.ville}</p>
-              {c.id === 'pornic' ? (
-                <p>Lundi – Vendredi : {semaine.heures}<br />Samedi : {samedi.heures}<br />Dimanche : fermé</p>
-              ) : (
-                <p>{c.creneaux}</p>
-              )}
-              {c.note && <p class="cabinet-note">{c.note}</p>}
-              <a class="cabinet-lien" href={url(`/cabinets/#${c.id}`)}>
-                Plan et accès<span class="visually-hidden"> au {c.nom.toLowerCase()}</span> <span class="fleche" aria-hidden="true">→</span>
-              </a>
-            </div>
-          </article>
+          <CarteCabinet cabinet={c} style={`--d:${i + 1}`} />
         ))}
       </div>
     </div>
@@ -249,26 +224,6 @@ const photosCabinets = {
   /* ---------- Cabinets ---------- */
   .cabinets { padding-bottom: var(--space-6); }
   .cabinets-grille { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); margin-top: var(--space-4); }
-  .cabinet {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-    border-radius: var(--radius-img);
-    overflow: hidden;
-    box-shadow: 0 0 0 1px var(--line);
-    transition: transform 600ms var(--ease), box-shadow 600ms var(--ease);
-  }
-  .cabinet:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px var(--line), var(--shadow-lift); }
-  .cabinet-photo { position: relative; aspect-ratio: 3 / 2; overflow: hidden; }
-  .cabinet-photo :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1200ms var(--ease); }
-  .cabinet:hover .cabinet-photo :global(img) { transform: scale(1.04); }
-  .cabinet-corps { padding: clamp(1.75rem, 3vw, 2.75rem); }
-  .cabinet-ville { font-size: var(--step-3); letter-spacing: -0.03em; margin-bottom: var(--space-3); }
-  .cabinet-adresse { font-size: var(--step-1); }
-  .cabinet-note { color: var(--ink-2); }
-  .cabinet-lien { font-weight: 700; color: var(--pouls-texte); text-decoration: none; }
-  .cabinet-lien::after { content: ''; position: absolute; inset: 0; border-radius: inherit; } /* carte entière cliquable */
 
   /* ---------- Préparer ---------- */
   .preparer { padding-bottom: var(--space-6); }

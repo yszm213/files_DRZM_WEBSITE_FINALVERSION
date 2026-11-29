@@ -9,7 +9,7 @@ export function initAnimations() {
   observer?.disconnect();
   const anime = mouvementOk();
 
-  const cibles = document.querySelectorAll<HTMLElement>('[data-reveal]');
+  const cibles = document.querySelectorAll<HTMLElement>('[data-reveal], [data-reveal-image]');
   if (!anime || !('IntersectionObserver' in window)) {
     cibles.forEach((el) => el.classList.add('vu'));
   } else {
