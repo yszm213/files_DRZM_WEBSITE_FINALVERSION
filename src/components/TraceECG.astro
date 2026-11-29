@@ -1,0 +1,35 @@
+---
+// Fin tracé PQRST décoratif. Il se dessine une fois au chargement (désactivé si mouvement réduit).
+interface Props { battements?: number; delai?: number }
+const { battements = 4, delai = 900 } = Astro.props;
+const largeur = 160;
+const base = 70;
+const battement = (x: number) =>
+  `L${x + 24} ${base} Q${x + 34} ${base - 12} ${x + 44} ${base} L${x + 58} ${base}` + // onde P
+  ` L${x + 62} ${base + 6} L${x + 68} 8 L${x + 74} ${base + 20} L${x + 78} ${base}` + // QRS
+  ` L${x + 96} ${base} Q${x + 110} ${base - 20} ${x + 124} ${base} L${x + largeur} ${base}`; // onde T
+const d = `M0 ${base} ` + Array.from({ length: battements }, (_, i) => battement(i * largeur)).join(' ');
+---
+<svg class="trace" viewBox={`0 0 ${largeur * battements} 100`} aria-hidden="true" focusable="false" style={`--delai:${delai}ms`}>
+  <path d={d} pathLength="1" />
+</svg>
+
+<style>
+  .trace { width: 100%; height: auto; overflow: visible; }
+  path {
+    fill: none;
+    stroke: var(--pouls);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    path {
+      stroke-dashoffset: 1;
+      animation: tracer 2600ms var(--ease-io) var(--delai) forwards;
+    }
+  }
+  @keyframes tracer { to { stroke-dashoffset: 0; } }
+</style>

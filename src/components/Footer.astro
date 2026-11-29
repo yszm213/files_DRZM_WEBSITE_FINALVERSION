@@ -1,0 +1,59 @@
+---
+import { cabinets, secretariat, medecin, urgence, MAIIA_URL } from '../data/site';
+import { url } from '../lib/url';
+---
+<footer class="site-footer">
+  <div class="wrap colonnes">
+    <section aria-labelledby="f-cabinets">
+      <h2 id="f-cabinets">Cabinets</h2>
+      {cabinets.map((c) => (
+        <p>
+          <strong>{c.ville}</strong><br />
+          {c.rue}, {c.codePostal} {c.ville}
+          {c.creneaux && <><br />{c.creneaux}</>}
+        </p>
+      ))}
+    </section>
+    <section aria-labelledby="f-contact">
+      <h2 id="f-contact">Contact</h2>
+      <p>Secrétariat : <a href={secretariat.telLien}>{secretariat.telAffiche}</a></p>
+      <p><a href={MAIIA_URL}>Prendre rendez-vous sur Maiia</a></p>
+      <p><a href={url('/cabinets/')}>Horaires et accès</a></p>
+    </section>
+    <section aria-labelledby="f-urgence">
+      <h2 id="f-urgence">Urgence</h2>
+      <p>En cas de douleur thoracique :<br /><a class="urgence-lien" href={urgence.tel}>appelez le 15</a></p>
+    </section>
+  </div>
+  <div class="wrap bas">
+    <p>{medecin.nomComplet}, {medecin.specialite}. RPPS {medecin.rpps}.</p>
+    <p><a href={url('/mentions-legales/')}>Mentions légales</a></p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    padding-block: var(--space-4) var(--space-3);
+    font-size: var(--step--1);
+  }
+  .colonnes {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+  h2 { font-size: var(--step-0); margin-bottom: var(--space-1); }
+  .urgence-lien { color: var(--alert); font-weight: 700; }
+  .bas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-3);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+  .bas p { margin: 0; }
+</style>

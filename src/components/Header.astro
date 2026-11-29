@@ -1,0 +1,194 @@
+---
+import { MAIIA_URL } from '../data/site';
+import { url, navigation } from '../lib/url';
+
+const courant = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<header class="site-header" transition:name="header">
+  <div class="wrap barre">
+    <a class="marque" href={url('/')}>
+      <svg class="marque-ecg" viewBox="0 0 44 24" width="44" height="24" aria-hidden="true">
+        <path d="M1 14h11l3-6 4 14 5-21 4 13h15" pathLength="1" />
+      </svg>
+      <span>
+        <span class="marque-nom"><span class="marque-prenom">Dr. Safi Med </span>ZMOULI</span>
+        <span class="marque-spe">Cardiologue à Pornic et Nantes</span>
+      </span>
+    </a>
+
+    <nav id="nav-principale" class="nav" aria-label="Navigation principale">
+      <ul>
+        {navigation.map((l) => (
+          <li>
+            <a href={url(l.href)} aria-current={url(l.href).replace(/\/?$/, '/') === courant ? 'page' : undefined}>{l.label}</a>
+          </li>
+        ))}
+        <li class="theme-mobile">
+          <button class="theme-texte" type="button" aria-pressed="false" data-theme-toggle>Mode sombre</button>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <button class="icone theme" type="button" aria-pressed="false" data-theme-toggle>
+        <span class="visually-hidden">Mode sombre</span>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+      </button>
+      <a class="btn btn-pouls rdv" href={MAIIA_URL}>
+        <span class="rdv-long">Prendre rendez-vous</span><span class="rdv-court">Rendez-vous</span>
+      </a>
+      <button class="icone menu" type="button" aria-expanded="false" aria-controls="nav-principale" data-menu-toggle>
+        <span class="visually-hidden">Menu</span>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 8h16M4 16h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.documentElement;
+    // Deux boutons : icône (desktop) et texte dans le menu (mobile)
+    const boutons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+    const sombre = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+    const maj = () => boutons.forEach((b) => b.setAttribute('aria-pressed', String(sombre())));
+    maj();
+    boutons.forEach((b) => (b.onclick = () => {
+      const next = sombre() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      localStorage.setItem('theme', next);
+      maj();
+    }));
+    const menu = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    if (menu) menu.onclick = () => menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid transparent;
+    transition: background-color 500ms var(--ease), border-color 500ms var(--ease), box-shadow 500ms var(--ease);
+  }
+  .site-header[data-scrolled] {
+    /* Fond opaque au scroll : aucun titre ne doit transparaître sous le header */
+    background: var(--paper);
+    border-bottom-color: var(--line);
+    box-shadow: 0 8px 24px -20px rgb(12 26 51 / 0.5);
+  }
+  .barre {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: 0.85rem;
+  }
+  .marque {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-right: auto;
+  }
+  .marque-ecg { flex: none; }
+  .marque-ecg path {
+    fill: none;
+    stroke: var(--pouls);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .marque:hover .marque-ecg path { animation: battre 900ms var(--ease-io); }
+  @keyframes battre { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .marque-nom { display: block; font-family: var(--display); font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+  .marque-spe { display: block; color: var(--ink-2); font-size: 0.875rem; }
+
+  .nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.25rem; }
+  .nav a {
+    position: relative;
+    display: inline-block;
+    padding: 0.5rem 0.7rem;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 1rem;
+  }
+  .nav a::after {
+    content: '';
+    position: absolute;
+    left: 0.7rem; right: 0.7rem; bottom: 0.2rem;
+    height: 1.5px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 500ms var(--ease);
+  }
+  .nav a:hover::after, .nav a[aria-current='page']::after { transform: scaleX(1); transform-origin: left; }
+  .nav a[aria-current='page'] { font-weight: 700; }
+  .nav a { white-space: nowrap; }
+  .theme-mobile { display: none; }
+  .theme-texte {
+    margin-top: var(--space-1);
+    min-height: 44px;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+  .theme-texte[aria-pressed='true'] { background: var(--sand); }
+
+  .actions { display: flex; align-items: center; gap: var(--space-1); }
+  .icone {
+    display: inline-grid;
+    place-items: center;
+    width: 46px; height: 46px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 300ms, transform 500ms var(--ease);
+  }
+  .icone:hover { border-color: var(--ink); transform: rotate(-12deg); }
+  .menu:hover { transform: none; }
+  .rdv { min-height: 46px; padding-inline: 1.25rem; }
+  .rdv-court, .menu { display: none; }
+
+  /* Sous 80rem : la navigation passe dans un menu */
+  @media (max-width: 79.99rem) {
+    .barre { flex-wrap: wrap; }
+    .nav { order: 3; flex-basis: 100%; }
+    :global(.js) .menu { display: inline-grid; }
+    :global(.js) .nav { display: none; }
+    :global(.js) .site-header:has([aria-expanded='true']) .nav { display: block; }
+    :global(.js) .site-header:has([aria-expanded='true']) { background: var(--paper); border-bottom-color: var(--line); }
+    .nav ul { flex-direction: column; padding-block: var(--space-1) var(--space-2); }
+    .nav a { display: block; padding-inline: 0; font-size: var(--step-1); font-family: var(--display); }
+    .nav a::after { left: 0; right: auto; width: 2.5rem; }
+  }
+  @media (max-width: 47.99rem) {
+    .marque-spe, .marque-prenom { display: none; }
+    .marque-nom::before { content: 'Dr. '; }
+    .barre { gap: var(--space-1); }
+    .marque { gap: 0.5rem; }
+    .marque-ecg { width: 28px; }
+    .rdv-long { display: none; }
+    .rdv-court { display: inline; }
+    .rdv { padding-inline: 0.9rem; font-size: 1rem; min-height: 44px; }
+    .icone { width: 44px; height: 44px; }
+    .actions { gap: 0.375rem; }
+    .actions .theme { display: none; }
+    .theme-mobile { display: block; }
+  }
+  @media (max-width: 24.5rem) {
+    .marque-ecg { display: none; }
+    .rdv { padding-inline: 0.7rem; }
+  }
+</style>

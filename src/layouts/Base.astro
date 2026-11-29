@@ -1,0 +1,76 @@
+---
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '@fontsource-variable/newsreader/opsz.css';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { urgence, medecin } from '../data/site';
+import { url } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const fullTitle = title === medecin.nom ? title : `${title} | ${medecin.nom}, cardiologue`;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <script is:inline>
+      // Avant le rendu, et après chaque navigation : thème choisi (sinon système) + marqueur JS
+      function appliquerTheme() {
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        document.documentElement.classList.add('js');
+      }
+      appliquerTheme();
+      if (!window.__themeEcoute) {
+        window.__themeEcoute = true;
+        document.addEventListener('astro:after-swap', appliquerTheme);
+      }
+    </script>
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <p class="urgence">
+      <span class="wrap">
+        <span class="point" aria-hidden="true"></span>
+        <span>En cas de douleur thoracique, <a href={urgence.tel}>appelez le 15</a>.</span>
+      </span>
+    </p>
+    <Header />
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      import { initAnimations } from '../scripts/animations';
+      document.addEventListener('astro:page-load', initAnimations);
+    </script>
+  </body>
+</html>
+
+<style>
+  .urgence {
+    margin: 0;
+    max-width: none;
+    background: var(--nuit);
+    color: var(--on-nuit);
+    font-size: var(--step--1);
+    padding-block: 0.5rem;
+  }
+  .urgence .wrap { display: flex; align-items: center; gap: 0.6rem; }
+  .urgence a { color: inherit; font-weight: 700; text-underline-offset: 0.2em; }
+  .point { width: 8px; height: 8px; border-radius: 50%; background: #ff7a8a; flex: none; }
+  main:focus { outline: none; }
+</style>

@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "oversized-h1",
+        "value": "*",
+        "files": [
+          "src/pages/index.astro"
+        ],
+        "createdAt": "2026-11-29T20:59:29.918Z",
+        "reason": "user confirmed (brief 2026-11-29): 'typo éditoriale très grande'; titre = contenu réel du site, non modifiable"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "src/styles/global.css"
+        ],
+        "createdAt": "2026-11-29T20:59:47.927Z",
+        "reason": "user confirmed (brief 2026-11-29): 'neutres chauds, pas de blanc et gris plats'"
+      }
+    ]
+  }
+}

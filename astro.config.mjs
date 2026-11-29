@@ -6,4 +6,5 @@ export default defineConfig({
   site: 'https://yszm213.github.io',
   base: '/files_DRZM_WEBSITE_FINALVERSION',
   trailingSlash: 'ignore',
+  build: { inlineStylesheets: 'always' }, // évite le CSS bloquant (gain Lighthouse mobile)
 });
